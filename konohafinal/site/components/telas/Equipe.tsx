@@ -24,7 +24,8 @@ function CardIntegrante({ integrante }: { integrante: IntegranteEquipe }) {
               src={integrante.foto}
               alt={`Fotografia de ${integrante.nome}`}
               loading="lazy"
-              className={`h-40 w-40 shrink-0 rounded-[28px] object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] sm:h-44 sm:w-44 ${
+              style={integrante.fotoPosicao ? { objectPosition: integrante.fotoPosicao } : undefined}
+              className={`h-44 w-44 shrink-0 rounded-[28px] bg-white object-cover object-center transition-transform duration-300 group-hover:scale-[1.03] sm:h-48 sm:w-48 ${
                 integrante.lider
                   ? 'border-2 border-[#111] shadow-[4px_4px_0_var(--violet)]'
                   : 'border-[1.5px] border-[rgba(17,17,17,0.22)] shadow-md'
@@ -32,7 +33,7 @@ function CardIntegrante({ integrante }: { integrante: IntegranteEquipe }) {
             />
           ) : (
             <div
-              className={`relative grid h-40 w-40 shrink-0 place-items-center overflow-hidden rounded-[28px] bg-gradient-to-br from-[#f6f4f1] via-[#ece8e3] to-[#fff3eb] text-[var(--fg)] transition-transform duration-300 group-hover:scale-[1.03] sm:h-44 sm:w-44 ${
+              className={`relative grid h-44 w-44 shrink-0 place-items-center overflow-hidden rounded-[28px] bg-gradient-to-br from-[#f6f4f1] via-[#ece8e3] to-[#fff3eb] text-[var(--fg)] transition-transform duration-300 group-hover:scale-[1.03] sm:h-48 sm:w-48 ${
                 integrante.lider
                   ? 'border-2 border-[#111] shadow-[4px_4px_0_var(--violet)]'
                   : 'border border-dashed border-[rgba(17,17,17,0.28)] shadow-sm'
@@ -434,7 +435,7 @@ export default function Equipe() {
                   <img
                     src={LIDER_GERAL_PROJETO.foto}
                     alt={`Fotografia de ${LIDER_GERAL_PROJETO.nome}`}
-                    className="h-44 w-44 rounded-[30px] border-2 border-[#111] object-cover object-top shadow-[5px_5px_0_var(--violet)] sm:h-52 sm:w-52"
+                    className="h-44 w-44 rounded-[30px] border-2 border-[#111] object-cover object-center shadow-[5px_5px_0_var(--violet)] sm:h-52 sm:w-52"
                   />
                 ) : (
                   <div

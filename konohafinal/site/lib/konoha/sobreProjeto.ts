@@ -27,6 +27,8 @@ export interface IntegranteEquipe {
   lider?: boolean;
   /** Caminho relativo em public/ (ex.: 'img/equipe/leonardo.webp'). Deixe indefinido para usar o espaço reservado. */
   foto?: string;
+  /** Posição opcional de enquadramento CSS (object-position), ex.: '50% 45%'. */
+  fotoPosicao?: string;
   descricao: string;
   responsabilidades: string[];
   /** Campos opcionais preparados para informações complementares futuras. */
