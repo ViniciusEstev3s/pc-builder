@@ -13,6 +13,7 @@ export const MENU: { id: Tela; rotulo: string }[] = [
   { id: 'inicio', rotulo: 'Início' },
   { id: 'gamer', rotulo: 'PC Gamer' },
   { id: 'trabalho', rotulo: 'PC Trabalho' },
+  { id: 'montar', rotulo: 'Monte seu PC' },
   { id: 'aprendizado', rotulo: 'Aprendizado' },
   { id: 'equipe', rotulo: 'Sobre o Projeto' },
 ];

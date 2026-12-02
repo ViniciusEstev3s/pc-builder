@@ -144,9 +144,12 @@ export async function validarPerfil(navegador, url, ok, erros) {
     await confirmar.click();
     await pagina.getByText('Resumo enviado pelo Gmail.').waitFor();
     const mensagem = Buffer.from(envios[0].raw, 'base64url').toString();
-    const [cabecalhos, corpo] = mensagem.split('\r\n\r\n');
+    const blocos = mensagem.split('\r\n\r\n');
+    const cabecalhos = blocos[0];
     assert.ok(cabecalhos.includes(`To: ${email}`));
-    assert.ok(Buffer.from(corpo, 'base64').toString().includes('Total à vista:'));
+    assert.ok(mensagem.includes('Content-Type: application/pdf'));
+    const parteTextoB64 = blocos[2]?.split('\r\n--')[0] ?? '';
+    assert.ok(Buffer.from(parteTextoB64, 'base64').toString().includes('Total à vista:'));
     await pagina.evaluate((endereco) => {
       const chave = `konoha_envio_v1_${encodeURIComponent(endereco)}:`;
       localStorage.setItem(chave + 'envio-antigo', '2026-10-02T12:00:00.000Z');

@@ -74,8 +74,40 @@
     { x: 442, y: 118, w: 34, h: 10, visivel: true, cond: (m) => m.cooler !== 'removido' }, // topo da ventoinha (novo)
     { x: 480, y: 126, w: 72, h: 10, visivel: true },        // memórias (original)
     { x: 604, y: 410, w: 60, h: 8, visivel: true },         // SSD sobre o shroud (novo)
+    // Plataformas da Mesa de Periféricos (ativas no Modo Exploração Livre após concluir os 5 módulos)
+    { x: 1088, y: 504, w: 178, h: 10, visivel: true, cond: () => J.modoLivre }, // teclado mecânico RGB
+    { x: 1322, y: 506, w: 58, h: 10, visivel: true, cond: () => J.modoLivre },  // mouse gamer wireless
+    { x: 1418, y: 462, w: 46, h: 10, visivel: true, cond: () => J.modoLivre },  // apoio do suporte headset
+    { x: 1456, y: 392, w: 72, h: 10, visivel: true, cond: () => J.modoLivre },  // arco superior do headset
+    { x: 1068, y: 248, w: 274, h: 10, visivel: true, cond: () => J.modoLivre }, // topo do monitor 165Hz
   ];
   const RAPOSA_POS = { x: 908, y: 526 };
+  const HOTSPOTS_PERIFERICOS = [
+    {
+      id: 'perif_teclado', x: 1177, y: 498, r: 72, box: [1088, 502, 178, 22],
+      tag: 'PERIFÉRICO DE ENTRADA · USB HID', nome: 'Teclado Mecânico 75% RGB', peca: 'Switches Táteis · Anti-Ghosting NKRO',
+      info: () => 'Polling 1000 Hz · Iluminação Chakra ativa',
+      desc: 'Cada tecla aciona um switch mecânico dedicado lido pela matriz em 1 ms (1000 Hz), enviando interrupções ao controlador USB sem conflito de teclas.',
+    },
+    {
+      id: 'perif_monitor', x: 1205, y: 432, r: 82, box: [1068, 248, 274, 200],
+      tag: 'PERIFÉRICO DE SAÍDA · DISPLAYPORT', nome: 'Monitor Konoha 27" QHD 165Hz', peca: 'Painel IPS · 1ms · Sincronia Adaptativa',
+      info: () => '2560×1440 · 165 FPS estáveis',
+      desc: 'Recebe o sinal digital da GPU pelo cabo DisplayPort e atualiza a matriz de pixels 165 vezes por segundo para movimentos super fluidos.',
+    },
+    {
+      id: 'perif_mouse', x: 1351, y: 502, r: 58, box: [1322, 504, 58, 20],
+      tag: 'PERIFÉRICO DE ENTRADA · ÓPTICO', nome: 'Mouse Gamer Ultraleve 58g', peca: 'Sensor 26.000 DPI · Wireless 2.4 GHz',
+      info: () => 'Latência 1 ms · Bateria 100%',
+      desc: 'O sensor óptico captura milhares de quadros por segundo da superfície do mousepad para calcular deslocamento preciso sem atraso.',
+    },
+    {
+      id: 'perif_headset', x: 1492, y: 468, r: 72, box: [1450, 388, 84, 136],
+      tag: 'ENTRADA E SAÍDA · ÁUDIO DAC', nome: 'Headset Gamer 7.1 + Microfone', peca: 'Drivers 50mm · Suporte RGB',
+      info: () => 'Áudio espacial ativo · Mic limpo',
+      desc: 'Possui conversor digital-analógico (DAC) que transforma dados binários em ondas sonoras nos drivers de 50mm e digitaliza a voz do microfone.',
+    },
+  ];
   const ESCADAS = [
     { x: 536, y: 272, w: 34, h: 151 },                       // cabo PCIe trançado (original)
     { x: 545, y: 126, w: 28, h: 146 },                       // cabo 24 pinos (original)
@@ -88,7 +120,7 @@
     tela: 'menu', fase: null, etapa: 0, m: null, st: null, ferr: null, inv: [], anim: null, hold: null, escolha: null,
     gt: 0, perto: null, pertoT: 0, raioX: false, pdaAberto: true, celebrar: 0, log: [], cooldown: 0,
     perfilSite: null, ultimoResultado: null, telaVolta: 'menu', faiscaT: 1.5, brilhoT: 0,
-    kurama: false, raposaPulo: 0,
+    kurama: false, raposaPulo: 0, modoLivre: false, camX: 0,
   };
   const player = {
     x: 455, y: 450, w: 22, h: 36, vx: 0, vy: 0, speed: 3.6, run: 5.4, jump: -8.6,
@@ -203,7 +235,8 @@
     if (xAntes >= 732 && p.x < 732 && p.y < 330) {
       p.x = 732;
     }
-    if (p.x + p.w > 992) p.x = 992 - p.w;
+    const limiteDir = J.modoLivre ? 1590 : 992;
+    if (p.x + p.w > limiteDir) p.x = limiteDir - p.w;
     if (p.y < 55) p.y = 55;
 
     const vyAntes = p.vy, estavaNoChao = p.noChao;
@@ -260,11 +293,15 @@
   function acaoDe(et) { return et.id === 'pasta' && J.m.excessoPasta ? 'Limpar excesso de pasta' : et.acao; }
   const alvoVisivel = () => save.config.assistencia || (J.st && J.st.dicas >= 2);
 
+  function listaHotspotsAtivos() {
+    return J.modoLivre ? LISTA_HS.concat(HOTSPOTS_PERIFERICOS) : LISTA_HS;
+  }
+
   function detectarPerto(dt) {
     const px = player.x + player.w / 2, py = player.y + player.h / 2;
     const et = etapaAtual();
     let melhor = null, md = Infinity;
-    for (const h of LISTA_HS) {
+    for (const h of listaHotspotsAtivos()) {
       const d = Math.hypot(px - h.x, py - h.y);
       if (d > h.r) continue;
       const prio = et && et.hs === h.id ? d - 1000 : d;
@@ -343,7 +380,8 @@
     const futuro = J.fase.etapas.slice(J.etapa + 1).some((e) => e.hs === h.id);
     A.tocar('scan');
     J.anim = { tipo: 'olhar', t: 0, dur: 0.45, h };
-    toast('info', h.nome, h.info(J.m) + (futuro ? ' · Siga o diagnóstico: conclua o objetivo atual primeiro.' : ''));
+    const textoInfo = J.modoLivre && h.desc ? `${h.info(J.m)} — ${h.desc}` : h.info(J.m) + (futuro ? ' · Siga o diagnóstico: conclua o objetivo atual primeiro.' : '');
+    toast('info', h.nome, textoInfo, J.modoLivre ? 5200 : 3800);
   }
 
   function iniciarAnim(cfg, h) {
@@ -974,7 +1012,8 @@
   function rotuloCanvas(h) {
     const boxW = 118, boxH = 40;
     let bx = h.x + 18;
-    if (bx + boxW > 1010) bx = h.x - 18 - boxW;
+    const maxR = (J.modoLivre ? 1620 : 1010);
+    if (bx + boxW > maxR) bx = h.x - 18 - boxW;
     const by = h.y - 20;
     ctx.save();
     ctx.beginPath(); ctx.moveTo(h.x + (bx > h.x ? 12 : -12), h.y); ctx.lineTo(bx > h.x ? bx : bx + boxW, h.y);
@@ -1621,12 +1660,191 @@
     ctx.restore();
   }
 
+  /* ----- Cenário estendido: Mesa Gamer & Periféricos (Modo Exploração Livre) ----- */
+  function desenharMesaPerifericos() {
+    if (!J.modoLivre && J.camX < 2) return;
+    const t = J.gt;
+    ctx.save();
+
+    // Parede de fundo do estúdio estendida para a direita + iluminação ambilight
+    const gWall = ctx.createLinearGradient(980, 0, 1660, H);
+    gWall.addColorStop(0, '#060a12');
+    gWall.addColorStop(0.5, '#090f1c');
+    gWall.addColorStop(1, '#050811');
+    ctx.fillStyle = gWall;
+    ctx.fillRect(990, 0, 720, 526);
+
+    // Ambilight RGB suave atrás do monitor na parede
+    if (save.config.rgb) {
+      glow(1205, 340, 185, 'rgba(255, 106, 19, A)', 0.16 + 0.04 * Math.sin(t * 2));
+      glow(1485, 430, 110, 'rgba(45, 212, 191, A)', 0.11);
+    }
+
+    // Superfície contínua da mesa gamer (de x=760 até x=1700)
+    const gDesk = ctx.createLinearGradient(0, 524, 0, H);
+    gDesk.addColorStop(0, '#141923');
+    gDesk.addColorStop(0.18, '#0d1119');
+    gDesk.addColorStop(1, '#05070c');
+    ctx.fillStyle = gDesk;
+    ctx.fillRect(765, 525, 935, H - 525);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(765, 525.5); ctx.lineTo(1700, 525.5); ctx.stroke();
+
+    // Cabo DisplayPort e USB saindo discretamente de trás dos periféricos rumo ao gabinete
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(1195, 468);
+    ctx.bezierCurveTo(1120, 518, 960, 522, 765, 516);
+    ctx.stroke();
+
+    // Deskpad / Mousepad XL com costura laranja Konoha
+    rr(1038, 521, 498, 5, 2, '#111827', 'rgba(255, 106, 19, 0.65)');
+
+    // 1. MONITOR KONOHA 27" 165Hz (x=1068..1342, y=248..444)
+    // Suporte e base metálica em V
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(1196, 442, 18, 74);
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.moveTo(1152, 521); ctx.lineTo(1192, 512); ctx.lineTo(1218, 512); ctx.lineTo(1258, 521);
+    ctx.closePath(); ctx.fill();
+    // Moldura fina do painel IPS
+    rr(1068, 248, 274, 196, 6, '#0b0f17', '#334155');
+    // Tela ativa com Konoha OS em tempo real
+    const gScreen = ctx.createLinearGradient(1074, 254, 1336, 434);
+    gScreen.addColorStop(0, '#0f172a');
+    gScreen.addColorStop(0.6, '#1e1b4b');
+    gScreen.addColorStop(1, '#31102f');
+    rr(1074, 254, 262, 180, 3, gScreen);
+    // Espiral animada da Vila da Folha no wallpaper do monitor
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 106, 19, 0.78)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let a = 0; a < 3.6 * Math.PI; a += 0.22) {
+      const r = 3 + a * 4.2;
+      const sx = 1205 + Math.cos(a + t * 1.1) * r;
+      const sy = 336 + Math.sin(a + t * 1.1) * r;
+      if (a === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.restore();
+    // Widgets na tela do monitor
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+    ctx.fillRect(1082, 262, 104, 22);
+    ctx.font = 'bold 8px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#4ade80';
+    ctx.fillText('● 165 FPS · QHD', 1088, 276);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('KONOHA.HW OS', 1205, 412);
+    ctx.textAlign = 'left';
+    // Barra de tarefas do monitor + LED power
+    ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
+    ctx.fillRect(1074, 422, 262, 12);
+    ctx.fillStyle = '#2dd4bf';
+    ctx.fillRect(1324, 439, 5, 2);
+
+    // 2. TECLADO MECÂNICO 75% RGB (x=1088..1266, y=504..521)
+    rr(1088, 509, 178, 12, 3, '#1e293b', '#475569');
+    // Fileira de keycaps iluminadas (afundam suavemente quando o jogador pisa em cima!)
+    const pxCentro = player.x + player.w / 2;
+    const pisandoTeclado = player.noChao && Math.abs(player.y + player.h - 504) < 3 && pxCentro >= 1088 && pxCentro <= 1266;
+    for (let k = 0; k < 14; k++) {
+      const kx = 1094 + k * 12;
+      const distPe = Math.abs(kx + 4.5 - pxCentro);
+      const afunda = pisandoTeclado && distPe < 11 ? 2.2 : 0;
+      const hue = (t * 65 + k * 22) % 360;
+      // Brilho RGB embaixo da tecla (switch housing)
+      ctx.fillStyle = save.config.rgb ? `hsla(${hue}, 90%, 60%, 0.85)` : '#ff6a13';
+      ctx.fillRect(kx, 507 + afunda, 9.5, 2.5);
+      // Keycap (ESC e Espaço em laranja Konoha!)
+      const ehDestaque = k === 0 || (k >= 5 && k <= 8);
+      ctx.fillStyle = ehDestaque ? '#ff6a13' : '#0f172a';
+      ctx.fillRect(kx, 503.5 + afunda, 9.5, 4.5);
+    }
+
+    // 3. MOUSE GAMER ULTRALEVE WIRELESS (x=1322..1380, y=506..521)
+    ctx.save();
+    if (save.config.rgb) glow(1351, 519, 22, 'rgba(45, 212, 191, A)', 0.25);
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(1322, 521);
+    ctx.quadraticCurveTo(1324, 505, 1348, 505);
+    ctx.quadraticCurveTo(1376, 506, 1380, 521);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Scroll wheel iluminado + faixa lateral laranja
+    ctx.fillStyle = '#ff6a13';
+    ctx.fillRect(1333, 507, 6, 3);
+    ctx.fillStyle = '#2dd4bf';
+    ctx.fillRect(1336, 515, 24, 1.8);
+    ctx.restore();
+
+    // 4. HEADSET GAMER 7.1 NO SUPORTE (x=1450..1534, y=388..521)
+    // Base e haste de alumínio do suporte
+    rr(1464, 515, 56, 6, 2, '#1e293b', '#475569');
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(1489, 396, 6, 119);
+    // Apoio lateral intermediário (degrau escalável)
+    rr(1420, 462, 44, 6, 2, '#1e293b', '#ff6a13');
+    // Arco acolchoado superior do headset
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(1492, 424, 32, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+    ctx.strokeStyle = '#ff6a13';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(1492, 424, 34, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    // Conchas acústicas (earcups) com anel RGB
+    [1460, 1524].forEach((ex) => {
+      rr(ex - 9, 422, 18, 34, 6, '#1e293b', '#475569');
+      ctx.strokeStyle = save.config.rgb ? '#2dd4bf' : '#ff6a13';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(ex - 5, 428, 10, 22);
+    });
+    // Microfone boom flexível
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(1456, 450);
+    ctx.quadraticCurveTo(1438, 466, 1442, 474);
+    ctx.stroke();
+    ctx.fillStyle = '#ff6a13';
+    ctx.beginPath(); ctx.arc(1442, 474, 3, 0, TAU); ctx.fill();
+
+    // Plaquinha discreta na parede indicando a bancada
+    rr(1382, 268, 156, 36, 5, 'rgba(15, 23, 42, 0.78)', 'rgba(255, 106, 19, 0.45)');
+    ctx.font = 'bold 8px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#ff6a13';
+    ctx.fillText('BANCADA KONOHA · SETUP', 1392, 282);
+    ctx.font = '7.5px "Inter", sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('Aperte [E] nos periféricos p/ inspecionar', 1392, 296);
+
+    ctx.restore();
+  }
+
   function desenharCena() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050811';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(-Math.round((J.camX || 0) * 10) / 10, 0);
     if (bgOk) ctx.drawImage(bgImg, 0, 0, W, H);
     const m = J.m || maquinaBase();
     if (!J.m) { m.on = false; m.luz = 0.15; m.psu = false; }
+    desenharMesaPerifericos();
     desenharCooler(m);
     desenharMemorias(m);
     desenharGpuConector(m);
@@ -1637,14 +1855,15 @@
     desenharDebugLeds(m);
     desenharEmissivos(m);
     desenharRaposaEasterEgg();
-    if (!J.m) return; // menu: só o cenário
+    if (!J.m) { ctx.restore(); return; } // menu: só o cenário
     desenharParticulas();
     desenharGuias(m);
     if (J.perto) desenharDestaque(J.perto);
-    LISTA_HS.forEach(desenharHotspot);
+    listaHotspotsAtivos().forEach(desenharHotspot);
     desenharPlayer();
     desenharLente();
     desenharFloats();
+    ctx.restore();
   }
 
   /* =====================================================================
@@ -1799,6 +2018,21 @@
       atualizarHUD._log = J.log.length;
       $('pdaLog').innerHTML = J.log.slice(0, 3).map((l, i) => `<div class="${l.tipo}${i === 0 ? ' novo' : ''}">${l.html}</div>`).join('');
     }
+    // Quando a câmera acompanha o jogador até a mesa de periféricos, recolhe suavemente os painéis laterais
+    const naMesaExterna = J.modoLivre && J.camX > 35;
+    ['pda', 'inv'].forEach((id) => {
+      const el = $(id);
+      if (el) {
+        el.style.transition = 'opacity 0.3s ease';
+        el.style.opacity = naMesaExterna ? '0' : '1';
+        el.style.pointerEvents = naMesaExterna ? 'none' : 'auto';
+      }
+    });
+    const teleEl = document.querySelector('.tele');
+    if (teleEl) {
+      teleEl.style.transition = 'opacity 0.3s ease';
+      teleEl.style.opacity = naMesaExterna ? '0' : '1';
+    }
     atualizarTelemetria();
     atualizarInventario(forcar);
     atualizarTooltip();
@@ -1820,7 +2054,8 @@
       <div class="t-desc">${esc(h.desc)}</div>`;
     setH(tip, html);
     tip.style.display = 'block';
-    tip.style.left = `${(h.x / W) * 100}%`;
+    const telaX = clamp(h.x - (J.camX || 0), 90, W - 90);
+    tip.style.left = `${(telaX / W) * 100}%`;
     tip.style.top = `${(h.y / H) * 100}%`;
     tip.classList.toggle('abaixo', h.y < 170);
     tip.classList.toggle('longo', J.pertoT > 1.2);
@@ -1873,12 +2108,15 @@
 
   function telaMenu() {
     J.tela = 'menu';
-    J.fase = null; J.m = null;
+    J.fase = null; J.m = null; J.modoLivre = false; J.camX = 0;
+    ['pda', 'inv'].forEach((id) => { const el = $(id); if (el) { el.style.opacity = '1'; el.style.pointerEvents = 'auto'; } });
+    const teleEl = document.querySelector('.tele'); if (teleEl) teleEl.style.opacity = '1';
     mostrarHUD(false);
     A.pausarMusica(false);
     const pr = save.progresso;
     const proxima = FASES.find((f) => !(save.fases[f.n] && save.fases[f.n].concluida));
     const podeContinuar = !!pr || (!!proxima && proxima.n > 1);
+    const livreLib = todasConcluidas();
     const ps = J.perfilSite;
     const conta = ps ? `<div class="menu-conta">Conta Konoha: <b>${esc(ps.nome || 'Visitante')}</b> · Nível ${ps.nivel} (${esc(ps.patente || '')}) · ${ps.xp} XP · <b style="color:#fbbf24">${ps.kcoins} K-Coins</b></div>`
       : `<div class="menu-conta">XP no jogo: <b>${save.totais.xp}</b> · K-Coins: <b style="color:#fbbf24">${save.totais.coins}</b></div>`;
@@ -1891,6 +2129,7 @@
       <div class="menu-lista">
         <button class="btn prim" data-acao="iniciar" data-prim>▶ Iniciar operação</button>
         <button class="btn" data-acao="continuar" ${podeContinuar ? '' : 'disabled'}>⟲ Continuar de onde parei${pr ? ` <small style="color:#64748b">(Fase ${pr.fase})</small>` : ''}</button>
+        <button class="btn" data-acao="explorar" ${livreLib ? 'style="border-color:rgba(255,106,19,.55);color:#ffb27a"' : 'disabled'}>${livreLib ? '🕹️ Exploração Livre · Gabinete & Mesa' : '🔒 Exploração Livre (conclua as 5 fases)'}</button>
         <button class="btn" data-acao="fases">▦ Selecionar fase</button>
         <button class="btn" data-acao="manual">⌨ Manual de controles</button>
         <button class="btn" data-acao="config">⚙ Configurações</button>
@@ -1910,9 +2149,10 @@
       return `<button class="btn fase-card" data-acao="briefing" data-arg="${f.n}" ${lib ? '' : 'disabled'}>
         <small>PASSO ${f.n} DE 5</small><b>${esc(f.nome)}</b><span>${esc(f.titulo)}</span><span style="color:${r && r.concluida ? '#4ade80' : '#64748b'}">${info}</span></button>`;
     }).join('');
+    const livreBtn = todasConcluidas() ? '<button class="btn prim" data-acao="explorar">🕹️ Modo Exploração Livre (Gabinete + Periféricos)</button>' : '';
     mostrarOverlay(`<div class="janela larga painel"><div class="eyebrow">ORDENS DE SERVIÇO</div><h2>Selecionar fase</h2>
       <div class="fases">${cards}</div>
-      <div class="acoes"><button class="btn" data-acao="menu">← Voltar</button></div></div>`);
+      <div class="acoes">${livreBtn}<button class="btn" data-acao="menu">← Voltar</button></div></div>`);
   }
 
   function telaManual() {
@@ -2056,12 +2296,18 @@
     for (const k in keys) keys[k] = false;
     A.pausarMusica(true);
     mostrarHUD(true);
+    const subtituloPausa = J.modoLivre
+      ? `Modo Exploração Livre · ${mmss(J.st.t)}`
+      : `Fase ${J.fase.n} · ${esc(J.fase.nome)} · ${mmss(J.st.t)}`;
+    const btnReiniciar = J.modoLivre
+      ? '<button class="btn" data-acao="explorar">⟲ Voltar ao início do gabinete</button>'
+      : '<button class="btn" data-acao="reiniciarFase">⟲ Reiniciar fase</button>';
     mostrarOverlay(`<div class="janela painel" style="width:min(92%,26em);text-align:center">
       <div class="eyebrow">SIMULAÇÃO PAUSADA</div><h2>Pausa</h2>
-      <p style="margin-bottom:.6em">Fase ${J.fase.n} · ${esc(J.fase.nome)} · ${mmss(J.st.t)}</p>
+      <p style="margin-bottom:.6em">${subtituloPausa}</p>
       <div class="menu-lista">
         <button class="btn prim" data-acao="retomar" data-prim>▶ Continuar</button>
-        <button class="btn" data-acao="reiniciarFase">⟲ Reiniciar fase</button>
+        ${btnReiniciar}
         <button class="btn" data-acao="configPausa">⚙ Configurações</button>
         <button class="btn" data-acao="menu">⌂ Voltar ao menu</button>
       </div></div>`, true);
@@ -2073,8 +2319,47 @@
     ultimo = performance.now();
   }
 
+  /* ---------------- Modo Exploração Livre (pós-campanha: Gabinete + Mesa de Periféricos) ---------------- */
+  function iniciarExploracaoLivre() {
+    J.modoLivre = true;
+    J.camX = 0;
+    J.fase = {
+      n: 5,
+      nome: 'Exploração Livre',
+      titulo: 'Gabinete 100% revisado + Mesa de Periféricos liberada',
+      cliente: 'Mestre da Oficina Konoha',
+      problema: 'Todas as 5 ordens de serviço foram concluídas! Passeie livremente pelo gabinete ou saia pela ventoinha frontal inferior rumo à mesa de periféricos.',
+      etapas: [{ id: 'livre', hs: '__nenhum__', obj: 'Saia pela ventoinha frontal inferior (direita do PSU Shroud) para explorar a mesa e os periféricos!' }],
+      dicas: [
+        'Suba no PSU Shroud (plataforma inferior direita) e caminhe para a direita para atravessar a ventoinha até a mesa!',
+        'A câmera acompanha você até o teclado mecânico, monitor 165Hz, mouse gamer e headset.',
+        'Aperte E perto da raposinha ou de qualquer periférico para interagir e inspecionar!',
+      ],
+      par: 5999,
+    };
+    J.etapa = 0;
+    J.m = maquinaBase();
+    J.m.on = true; J.m.luz = 1; J.m.fanRpm = 960; J.m.temp = 39; J.m.posBoot = 99;
+    J.st = { t: 0, erros: 0, dicas: 0, runId: 'livre' };
+    J.inv = []; J.ferr = null; J.anim = null; J.hold = null; J.escolha = null; J.celebrar = 0; J.log = []; J.cooldown = 0;
+    parts.length = 0; floats.length = 0;
+    Object.assign(player, { x: 455, y: 450, vx: 0, vy: 0, dir: 1, pose: 'idle', squash: 0, susto: 0 });
+    log('ok', '<b>Modo Exploração Livre</b> — saia pela ventoinha frontal inferior para visitar a mesa e os periféricos!');
+    esconderOverlay();
+    mostrarHUD(true);
+    J.tela = 'jogando';
+    A.pausarMusica(false);
+    A.ligarMusica();
+    A.tocar('conquista');
+    atualizarHUD(true);
+    toast('ok', '🕹️ Exploração Livre Liberada!', 'Ande pelo gabinete ou saia pela ventoinha frontal inferior para conhecer a mesa de periféricos!', 5600);
+    ultimo = performance.now();
+  }
+
   /* ---------------- Início de fase ---------------- */
   function iniciarFase(n, retomarDe) {
+    J.modoLivre = false;
+    J.camX = 0;
     const f = FASES[n - 1];
     J.fase = f; J.etapa = 0;
     J.m = maquinaBase();
@@ -2111,7 +2396,7 @@
   }
 
   function salvarProgresso() {
-    if (!J.fase) return;
+    if (!J.fase || J.modoLivre) return;
     save.progresso = { fase: J.fase.n, etapa: J.etapa, t: Math.round(J.st.t), erros: J.st.erros, dicas: J.st.dicas };
     gravar();
   }
@@ -2171,7 +2456,7 @@
     const conq = r.novas.length ? `<div style="margin-top:.5em">${r.novas.map((c) => `<span class="badge-conq">${c.icone} ${esc(c.nome)} · +${c.xp} XP +${c.coins} K</span>`).join('')}</div>` : '';
     const temp = f.n === 3 && r.tempAntes ? `<div class="caixa" style="margin-top:.6em"><h4>TELEMETRIA TÉRMICA</h4><p>Antes: <b style="color:#f87171">${r.tempAntes} °C</b> → Depois: <b style="color:#4ade80">${r.tempDepois} °C</b> (em uso, estabilizando)</p></div>` : '';
     const prox = f.n < 5 ? `<button class="btn prim" data-acao="briefing" data-arg="${f.n + 1}" data-prim>Próxima fase →</button>` : '';
-    const final = todasConcluidas() ? `<button class="btn ${f.n === 5 ? 'prim' : ''}" data-acao="final" ${f.n === 5 ? 'data-prim' : ''}>📊 Relatório final</button>` : '';
+    const final = todasConcluidas() ? `<button class="btn ${f.n === 5 ? 'prim' : ''}" data-acao="final" ${f.n === 5 ? 'data-prim' : ''}>📊 Relatório final</button><button class="btn" data-acao="explorar" style="border-color:rgba(255,106,19,.55);color:#ffb27a">🕹️ Explorar Gabinete &amp; Mesa</button>` : '';
     mostrarOverlay(`<div class="janela larga painel">
       <div class="eyebrow" style="color:#4ade80">ORDEM DE SERVIÇO CONCLUÍDA · PASSO ${f.n} DE 5</div>
       <h2>FASE ${f.n} — <em>${esc(f.nome)}</em></h2>
@@ -2229,7 +2514,7 @@
       <div class="detalhe" style="grid-template-columns:1fr 1fr;display:grid;gap:.2em 1.2em"><div><span>Erros cometidos</span><b>${erros}</b></div><div><span>Dicas utilizadas</span><b>${dicas}</b></div></div>
       <table class="tabela"><thead><tr><th>FASE</th><th>OK</th><th>TEMPO</th><th>ERROS</th><th>DICAS</th><th>RECORDE</th></tr></thead><tbody>${linhas}</tbody></table>
       <div class="caixa" style="margin-top:.8em"><h4>CONQUISTAS DESBLOQUEADAS · ${Object.keys(save.conquistas).length}/${CONQUISTAS.length}</h4><div>${conq}</div></div>
-      <div class="acoes"><button class="btn prim" data-acao="menu" data-prim>⌂ Menu</button><button class="btn" data-acao="diario">📘 Diário técnico</button></div></div>`);
+      <div class="acoes">${todasConcluidas() ? '<button class="btn prim" data-acao="explorar" data-prim>🕹️ Explorar Gabinete &amp; Mesa Livremente</button>' : ''}<button class="btn ${todasConcluidas() ? '' : 'prim'}" data-acao="menu" ${todasConcluidas() ? '' : 'data-prim'}>⌂ Menu</button><button class="btn" data-acao="diario">📘 Diário técnico</button></div></div>`);
   }
 
   /* ---------------- Integração com o site (postMessage) ---------------- */
@@ -2304,6 +2589,7 @@
       case 'final': telaFinal(); break;
       case 'briefing': telaBriefing(Number(arg)); break;
       case 'jogar': iniciarFase(Number(arg)); break;
+      case 'explorar': if (todasConcluidas()) iniciarExploracaoLivre(); break;
       case 'menu': if (J.tela === 'pausa') salvarProgresso(); J.telaVolta = 'menu'; telaMenu(); break;
       case 'voltar':
         if (J.telaVolta === 'pausa') { J.tela = 'jogando'; J.telaVolta = 'menu'; pausar(); }
@@ -2339,7 +2625,7 @@
     if (J.tela === 'jogando' && document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (J.tela === 'jogando' && e.target === cv && pertoDaRaposa()) {
       const rect = cv.getBoundingClientRect();
-      const mx = ((e.clientX - rect.left) / rect.width) * W;
+      const mx = ((e.clientX - rect.left) / rect.width) * W + (J.camX || 0);
       const my = ((e.clientY - rect.top) / rect.height) * H;
       if (Math.hypot(mx - RAPOSA_POS.x, my - (RAPOSA_POS.y - 14)) < 38) interagirRaposa();
     }
@@ -2366,6 +2652,9 @@
     if (J.tela === 'jogando') {
       acum += dt;
       while (acum >= PASSO) { passoFisica(); acum -= PASSO; }
+      // Câmera acompanha suavemente o jogador quando ele sai do gabinete rumo à mesa de periféricos
+      const camAlvo = J.modoLivre && player.x > 660 ? clamp(player.x - 420, 0, 620) : 0;
+      J.camX = lerp(J.camX || 0, camAlvo, 0.09);
       J.gt += dt;
       J.st.t += dt;
       J.cooldown = Math.max(0, J.cooldown - dt);

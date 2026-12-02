@@ -9,6 +9,7 @@ import { avisar } from '@/lib/avisos';
 import { irPara } from '@/lib/rotas';
 import { confirmar } from '@/components/ui/Confirmacao';
 import { buscarPecas } from '@/components/BuscaGlobal';
+import EnviarResumo from './EnviarResumo';
 
 /** Cada etapa do montador aponta para a explicação da peça em "Aprender". */
 export const PARTE_DA_CATEGORIA: Record<Categoria, string> = {
@@ -32,7 +33,7 @@ function Icone({ svg, className = '' }: { svg: string; className?: string }) {
 type Alerta = { texto: string; acao?: { rotulo: string; fn: () => void } } | null;
 
 export default function Montador() {
-  const { selecao } = useMontagem();
+  const { selecao, finalidade } = useMontagem();
   const ui = useMontadorUi();
   const [mostrarIncompat, setMostrarIncompat] = useState(false);
   const [alerta, setAlerta] = useState<Alerta>(null);
@@ -208,6 +209,11 @@ export default function Montador() {
         <button type="button" onClick={verResultado} className={`btn mt-3 hidden w-full lg:flex ${faltam ? 'btn-escuro' : 'btn-primario'}`}>
           {rotuloResultado} <span aria-hidden>→</span>
         </button>
+        {qtd > 0 && (
+          <div className="mt-2">
+            <EnviarResumo selecao={selecao} precoTotal={total} finalidade={finalidade} modoMontador />
+          </div>
+        )}
       </aside>
 
       {/* ---------- catálogo da etapa ---------- */}

@@ -257,7 +257,7 @@ export default function Resultado() {
         <a href="#montar" className="btn btn-secundario">
           ← Editar peças
         </a>
-        <EnviarResumo selecao={selecao} precoTotal={r.precoTotal} />
+        <EnviarResumo selecao={selecao} precoTotal={r.precoTotal} finalidade={finalidade} />
       </div>
     </div>
   );

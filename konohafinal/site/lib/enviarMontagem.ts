@@ -1,9 +1,13 @@
 'use client';
 import { carregarScriptGoogle, obterClientId, obterUsuarioAtual, type UsuarioGoogle } from './auth';
 import { registrarEnvio } from './historicoEnvios';
-import { formatarMoeda } from './montagem';
-import { CATEGORIAS_MONTADOR } from './konoha/pecas';
-import type { Selecao } from './konoha/tipos';
+import type { Finalidade, Selecao } from './konoha/tipos';
+import {
+  baixarPdfOrcamento,
+  gerarPdfOrcamentoBase64,
+  montarResumoTextoOrcamento,
+  nomeArquivoPdfOrcamento,
+} from './orcamentoPdf';
 
 const ESCOPO_ENVIO = 'https://www.googleapis.com/auth/gmail.send';
 
@@ -33,11 +37,20 @@ async function solicitarPermissaoDeEnvio(email: string) {
   });
 }
 
-function base64(texto: string) {
+function base64Utf8(texto: string) {
   return btoa(Array.from(new TextEncoder().encode(texto), (byte) => String.fromCharCode(byte)).join(''));
 }
 
-export async function enviarMontagem(usuario: UsuarioGoogle, selecao: Selecao, precoTotal: number) {
+function quebrar76(b64: string): string[] {
+  return b64.match(/.{1,76}/g) ?? [];
+}
+
+export async function enviarMontagem(
+  usuario: UsuarioGoogle,
+  selecao: Selecao,
+  _precoTotal: number,
+  finalidade: Finalidade = 'jogos',
+) {
   if (usuario.demo) throw new Error('Entre com sua conta Google para enviar o resumo.');
   const email = usuario.email.trim().toLowerCase();
   const token = await solicitarPermissaoDeEnvio(email);
@@ -55,23 +68,35 @@ export async function enviarMontagem(usuario: UsuarioGoogle, selecao: Selecao, p
   }
   if (!/^[^<>@\s,;]+@[^<>@\s,;]+$/.test(email)) throw new Error('O endereço da conta Google é inválido.');
 
-  const pecas = CATEGORIAS_MONTADOR.map(({ id, tituloCurto }) => {
-    const peca = selecao[id];
-    return `${tituloCurto}: ${peca?.nome ?? '—'} · ${peca?.preco ? formatarMoeda(peca.preco) : 'Incluso'}`;
-  });
+  const agora = new Date();
+  const dataCurta = agora.toLocaleDateString('pt-BR');
+  const corpoTexto = montarResumoTextoOrcamento(selecao, finalidade, agora);
+  const nomePdf = nomeArquivoPdfOrcamento(agora);
+  const pdfBase64 = gerarPdfOrcamentoBase64(selecao, finalidade, agora);
+  const boundary = `konoha_hw_${agora.getTime()}`;
 
-  const corpo = ['Sua montagem no Konoha Hardware', '', ...pecas, '', `Total à vista: ${formatarMoeda(precoTotal)}`].join('\r\n');
   const mensagem = [
     `From: ${email}`,
     `To: ${email}`,
-    'Subject: Sua montagem no Konoha Hardware',
+    `Subject: =?UTF-8?B?${base64Utf8(`Orçamento Konoha.hw (${dataCurta}) — Sua montagem de PC`)}?=`,
     'MIME-Version: 1.0',
+    `Content-Type: multipart/mixed; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: base64',
     '',
-    ...(base64(corpo).match(/.{1,76}/g) ?? []),
+    ...quebrar76(base64Utf8(corpoTexto)),
+    `--${boundary}`,
+    `Content-Type: application/pdf; name="${nomePdf}"`,
+    'Content-Transfer-Encoding: base64',
+    `Content-Disposition: attachment; filename="${nomePdf}"`,
+    '',
+    ...quebrar76(pdfBase64),
+    `--${boundary}--`,
   ].join('\r\n');
-  const raw = base64(mensagem).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+  const raw = base64Utf8(mensagem).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
   const envio = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
     method: 'POST',
@@ -89,4 +114,32 @@ export async function enviarMontagem(usuario: UsuarioGoogle, selecao: Selecao, p
   } catch {
     return { registrado: false };
   }
+}
+
+/**
+ * Baixa o PDF oficial Konoha.hw imediatamente e abre o Gmail Web (ou app de e-mail)
+ * preenchido com destinatário, data da cotação, peças, desempenho e valor total.
+ */
+export function baixarPdfEAbrirEmail(
+  emailDestino: string,
+  selecao: Selecao,
+  finalidade: Finalidade = 'jogos',
+  usarGmailWeb = true,
+): string {
+  const agora = new Date();
+  const dataCurta = agora.toLocaleDateString('pt-BR');
+  const nomePdf = baixarPdfOrcamento(selecao, finalidade, agora);
+  const assunto = `Orçamento Konoha.hw (${dataCurta}) — Minha Montagem de PC`;
+  const corpo =
+    montarResumoTextoOrcamento(selecao, finalidade, agora) +
+    `\r\n\r\n[Dica: O arquivo "${nomePdf}" acabou de ser salvo no seu dispositivo caso queira anexá-lo a este e-mail.]`;
+
+  const dest = emailDestino.trim();
+  if (usarGmailWeb) {
+    const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(dest)}&su=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  } else {
+    window.location.href = `mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+  }
+  return nomePdf;
 }
