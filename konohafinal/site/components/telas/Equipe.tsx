@@ -15,65 +15,76 @@ import { irPara } from '@/lib/rotas';
 
 function CardIntegrante({ integrante }: { integrante: IntegranteEquipe }) {
   return (
-    <li className="cartao group flex flex-col justify-between overflow-hidden p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(17,17,17,0.35)] hover:shadow-md">
+    <li className="cartao group flex flex-col justify-between overflow-hidden border-[1.5px] border-[rgba(17,17,17,0.16)] bg-white p-0 transition-all duration-200 hover:-translate-y-1 hover:border-[#111] hover:shadow-[5px_5px_0_var(--violet)]">
       <div>
-        {/* Espaço reservado para fotografia + identificação */}
-        <div className="flex items-start gap-3.5">
+        {/* Topo do card com foto grande em cima + nome e cargo embaixo */}
+        <div className="relative flex flex-col items-center border-b border-[var(--line)] bg-gradient-to-b from-[var(--ink)] via-[#faf7f4] to-white px-6 pb-5 pt-7 text-center">
           {integrante.foto ? (
             <img
               src={integrante.foto}
               alt={`Fotografia de ${integrante.nome}`}
               loading="lazy"
-              className="h-16 w-16 shrink-0 rounded-2xl border border-[var(--line)] object-cover object-top shadow-sm transition-transform duration-200 group-hover:scale-[1.03]"
+              className={`h-40 w-40 shrink-0 rounded-[28px] object-cover object-top transition-transform duration-300 group-hover:scale-[1.03] sm:h-44 sm:w-44 ${
+                integrante.lider
+                  ? 'border-2 border-[#111] shadow-[4px_4px_0_var(--violet)]'
+                  : 'border-[1.5px] border-[rgba(17,17,17,0.22)] shadow-md'
+              }`}
             />
           ) : (
             <div
-              className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-dashed border-[rgba(17,17,17,0.26)] bg-[var(--ink)] text-[var(--fg)] transition-transform duration-200 group-hover:scale-[1.03]"
+              className={`relative grid h-40 w-40 shrink-0 place-items-center overflow-hidden rounded-[28px] bg-gradient-to-br from-[#f6f4f1] via-[#ece8e3] to-[#fff3eb] text-[var(--fg)] transition-transform duration-300 group-hover:scale-[1.03] sm:h-44 sm:w-44 ${
+                integrante.lider
+                  ? 'border-2 border-[#111] shadow-[4px_4px_0_var(--violet)]'
+                  : 'border border-dashed border-[rgba(17,17,17,0.28)] shadow-sm'
+              }`}
               aria-label={`Espaço reservado para fotografia de ${integrante.nome}`}
             >
-              <span className="display text-[1.05rem] font-extrabold tracking-tight">
+              <span className="display text-[2.2rem] font-extrabold tracking-tight text-[var(--fg)]">
                 {integrante.iniciais}
               </span>
-              <span className="mono absolute inset-x-0 bottom-0 bg-[rgba(17,17,17,0.06)] py-0.5 text-center text-[0.52rem] font-bold uppercase tracking-wider text-[var(--muted)]">
-                Foto
+              <span className="mono absolute inset-x-0 bottom-0 bg-[rgba(17,17,17,0.07)] py-1.5 text-center text-[0.62rem] font-bold uppercase tracking-wider text-[var(--muted)]">
+                Espaço p/ foto
               </span>
             </div>
           )}
 
-          <div className="min-w-0 flex-1">
-            {integrante.lider && (
-              <span className="mono mb-1 inline-flex items-center rounded-full border border-[rgba(255,106,19,0.4)] bg-[rgba(255,106,19,0.1)] px-2 py-0.5 text-[0.64rem] font-bold uppercase tracking-wider text-[var(--lilac)]">
-                Líder da equipe
-              </span>
-            )}
-            <h4 className="text-[0.98rem] font-extrabold leading-snug text-[var(--fg)]">
-              {integrante.nome}
-            </h4>
-            <p className="mt-0.5 text-[0.8rem] font-semibold text-[var(--lilac)]">{integrante.cargo}</p>
-          </div>
+          {integrante.lider && (
+            <span className="mono mt-4 inline-flex items-center gap-1 rounded-full border border-[#111] bg-[var(--violet)] px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-wider text-[#111] shadow-xs">
+              ★ Líder da equipe
+            </span>
+          )}
+
+          <h4 className="display mt-3.5 text-[1.12rem] font-extrabold leading-snug text-[var(--fg)] sm:text-[1.2rem]">
+            {integrante.nome}
+          </h4>
+          <p className="mt-1.5 text-[0.88rem] font-bold text-[var(--lilac)]">{integrante.cargo}</p>
         </div>
 
-        {/* Contribuição breve */}
-        <p className="mt-3.5 text-[0.84rem] leading-relaxed text-[var(--fg2)]">{integrante.descricao}</p>
+        {/* O que a pessoa fez (descrição + entregas) */}
+        <div className="px-6 pt-5">
+          <p className="text-[0.92rem] leading-relaxed text-[var(--fg2)]">{integrante.descricao}</p>
 
-        {/* Responsabilidades documentadas */}
-        {integrante.responsabilidades.length > 0 && (
-          <ul className="lista-pontos mt-3 space-y-1 text-[0.78rem] leading-snug text-[var(--fg2)]">
-            {integrante.responsabilidades.map((resp) => (
-              <li key={resp}>{resp}</li>
-            ))}
-          </ul>
-        )}
+          {integrante.responsabilidades.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--ink)]/75 p-4">
+              <span className="mono block text-[0.66rem] font-bold uppercase tracking-wider text-[var(--muted)]">
+                O que realizou no projeto
+              </span>
+              <ul className="lista-pontos mt-2 space-y-1.5 text-[0.83rem] leading-snug text-[var(--fg2)]">
+                {integrante.responsabilidades.map((resp) => (
+                  <li key={resp}>{resp}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--line)] pt-2.5 text-[0.72rem] text-[var(--muted)]">
-        <span className="mono font-semibold">{integrante.frenteRotulo}</span>
+      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--line)] px-6 py-3.5 text-[0.75rem] text-[var(--muted)]">
+        <span className="mono font-bold text-[var(--fg2)]">{integrante.frenteRotulo}</span>
         {integrante.complemento ? (
           <span className="truncate font-medium text-[var(--fg2)]">{integrante.complemento}</span>
-        ) : integrante.foto ? (
-          <span className="mono text-[0.68rem] text-[var(--fg2)]">UniLins</span>
         ) : (
-          <span>Espaço para foto</span>
+          <span className="mono text-[0.7rem]">UniLins · Eng. Software</span>
         )}
       </div>
     </li>
@@ -144,8 +155,8 @@ function SecaoEquipe({
         </div>
       </div>
 
-      {/* Cards individuais de todos os integrantes lado a lado com o mesmo padrão */}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Cards individuais amplos de todos os integrantes lado a lado */}
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {integrantes.map((integrante) => (
           <CardIntegrante key={integrante.id} integrante={integrante} />
         ))}
@@ -165,7 +176,7 @@ export default function Equipe() {
 
   return (
     <div className="gutter tela">
-      <div className="mx-auto max-w-[1180px] space-y-16">
+      <div className="mx-auto max-w-[1320px] space-y-20">
         {/* ================================================================ */}
         {/* A) SOBRE O HARDWARE QUEST                                        */}
         {/* ================================================================ */}
@@ -410,36 +421,36 @@ export default function Equipe() {
             </h2>
           </div>
 
-          <article className="cartao relative mx-auto mt-6 max-w-[780px] overflow-hidden border-[1.5px] border-[#111] bg-white p-6 shadow-[6px_6px_0_var(--violet)] sm:p-8">
+          <article className="cartao relative mx-auto mt-7 max-w-[880px] overflow-hidden border-2 border-[#111] bg-white p-7 shadow-[8px_8px_0_var(--violet)] sm:p-10">
             <div
-              className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#ff6a13] via-[#ff8c3a] to-[#111]"
+              className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-[#ff6a13] via-[#ff8c3a] to-[#111]"
               aria-hidden
             />
 
-            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-              {/* Espaço reservado para foto do Líder Geral */}
+            <div className="flex flex-col items-center text-center">
+              {/* Foto grande em cima do Líder Geral */}
               <div className="relative shrink-0">
                 {LIDER_GERAL_PROJETO.foto ? (
                   <img
                     src={LIDER_GERAL_PROJETO.foto}
                     alt={`Fotografia de ${LIDER_GERAL_PROJETO.nome}`}
-                    className="h-28 w-28 rounded-3xl border-2 border-[#111] object-cover shadow-sm"
+                    className="h-44 w-44 rounded-[30px] border-2 border-[#111] object-cover object-top shadow-[5px_5px_0_var(--violet)] sm:h-52 sm:w-52"
                   />
                 ) : (
                   <div
-                    className="relative grid h-28 w-28 place-items-center overflow-hidden rounded-3xl border-2 border-[#111] bg-gradient-to-br from-[#fff3eb] via-[#ffe2cc] to-[#ffd2b3] text-[#111] shadow-sm"
+                    className="relative grid h-44 w-44 place-items-center overflow-hidden rounded-[30px] border-2 border-[#111] bg-gradient-to-br from-[#fff3eb] via-[#ffe2cc] to-[#ffd2b3] text-[#111] shadow-[5px_5px_0_var(--violet)] sm:h-52 sm:w-52"
                     aria-label={`Espaço reservado para fotografia de ${LIDER_GERAL_PROJETO.nome}`}
                   >
-                    <span className="display text-[1.9rem] font-extrabold tracking-tight">
+                    <span className="display text-[2.6rem] font-extrabold tracking-tight">
                       {LIDER_GERAL_PROJETO.iniciais}
                     </span>
-                    <span className="mono absolute inset-x-0 bottom-0 bg-[rgba(17,17,17,0.08)] py-1 text-center text-[0.58rem] font-bold uppercase tracking-wider text-[var(--fg2)]">
+                    <span className="mono absolute inset-x-0 bottom-0 bg-[rgba(17,17,17,0.09)] py-1.5 text-center text-[0.64rem] font-bold uppercase tracking-wider text-[var(--fg2)]">
                       Foto oficial
                     </span>
                   </div>
                 )}
                 <span
-                  className="absolute -right-2 -top-2 grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-[#111] bg-[var(--violet)] text-[0.9rem] shadow-xs"
+                  className="absolute -right-2 -top-2 grid h-10 w-10 place-items-center rounded-full border-2 border-[#111] bg-[var(--violet)] text-[1.1rem] shadow-sm"
                   title="Líder Geral do Projeto"
                   aria-hidden
                 >
@@ -447,18 +458,21 @@ export default function Equipe() {
                 </span>
               </div>
 
-              <div className="min-w-0 flex-1 text-center sm:text-left">
-                <span className="mono inline-flex items-center rounded-full border border-[#111] bg-[var(--violet)] px-3 py-0.5 text-[0.68rem] font-extrabold uppercase tracking-wider text-[#111]">
-                  {LIDER_GERAL_PROJETO.cargo}
-                </span>
-                <h3 className="display mt-2 text-[1.35rem] font-extrabold text-[var(--fg)] sm:text-[1.55rem]">
-                  {LIDER_GERAL_PROJETO.nome}
-                </h3>
-                <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
-                  {LIDER_GERAL_PROJETO.descricao}
-                </p>
+              <span className="mono mt-5 inline-flex items-center rounded-full border border-[#111] bg-[var(--violet)] px-4 py-1 text-[0.74rem] font-extrabold uppercase tracking-wider text-[#111]">
+                {LIDER_GERAL_PROJETO.cargo}
+              </span>
+              <h3 className="display mt-3 text-[1.55rem] font-extrabold text-[var(--fg)] sm:text-[1.9rem]">
+                {LIDER_GERAL_PROJETO.nome}
+              </h3>
+              <p className="mt-3 max-w-[66ch] text-[0.98rem] leading-relaxed text-[var(--fg2)] sm:text-[1.04rem]">
+                {LIDER_GERAL_PROJETO.descricao}
+              </p>
 
-                <ul className="lista-pontos mt-4 space-y-1.5 text-left text-[0.84rem] text-[var(--fg2)]">
+              <div className="mt-6 w-full max-w-[680px] rounded-2xl border border-[var(--line)] bg-[var(--ink)]/85 p-5 text-left">
+                <span className="mono block text-[0.68rem] font-bold uppercase tracking-wider text-[var(--muted)]">
+                  Atribuições na liderança geral
+                </span>
+                <ul className="lista-pontos mt-2.5 space-y-2 text-[0.9rem] text-[var(--fg2)]">
                   {LIDER_GERAL_PROJETO.responsabilidades.map((resp) => (
                     <li key={resp}>{resp}</li>
                   ))}
