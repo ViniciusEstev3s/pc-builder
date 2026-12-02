@@ -23,7 +23,8 @@ function CardIntegrante({ integrante }: { integrante: IntegranteEquipe }) {
             <img
               src={integrante.foto}
               alt={`Fotografia de ${integrante.nome}`}
-              className="h-16 w-16 shrink-0 rounded-2xl border border-[var(--line)] object-cover"
+              loading="lazy"
+              className="h-16 w-16 shrink-0 rounded-2xl border border-[var(--line)] object-cover object-top shadow-sm transition-transform duration-200 group-hover:scale-[1.03]"
             />
           ) : (
             <div
@@ -69,6 +70,8 @@ function CardIntegrante({ integrante }: { integrante: IntegranteEquipe }) {
         <span className="mono font-semibold">{integrante.frenteRotulo}</span>
         {integrante.complemento ? (
           <span className="truncate font-medium text-[var(--fg2)]">{integrante.complemento}</span>
+        ) : integrante.foto ? (
+          <span className="mono text-[0.68rem] text-[var(--fg2)]">UniLins</span>
         ) : (
           <span>Espaço para foto</span>
         )}

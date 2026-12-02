@@ -250,6 +250,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     frente: 'github',
     frenteRotulo: 'GitHub & Versionamento',
     lider: true,
+    foto: '/img/equipe/vinicius-athayde.jpg',
     descricao:
       'Organização e gerenciamento do repositório, acompanhamento do versionamento, definição das boas práticas de Git e suporte às atividades colaborativas no GitHub.',
     responsabilidades: [
@@ -266,6 +267,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
     lider: true,
+    foto: '/img/equipe/nathan-crivelaro.jpg',
     descricao:
       'Organização, elaboração e acompanhamento da documentação técnica, definição dos cenários de uso, roteiro de apresentação e alinhamento dos requisitos com o time de desenvolvimento.',
     responsabilidades: [
@@ -313,6 +315,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Dev Front-End · Resumo, Orçamento & Quiz',
     frente: 'desenvolvimento',
     frenteRotulo: 'Time de Desenvolvimento',
+    foto: '/img/equipe/giovane-betez.jpg',
     descricao:
       'Desenvolvimento da tela de resultado, estimativa de consumo energético, distribuição gráfica de custos em tempo real e evolução interativa do Quiz Ninja.',
     responsabilidades: [
@@ -360,6 +363,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/mateus-carneiro.jpg',
     descricao:
       'Atuação no Grupo 2 na definição de cenários do simulador, levantamento de requisitos, especificações técnicas, pesquisa de referências e preparação da documentação.',
     responsabilidades: [
@@ -374,6 +378,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/matheus-gama.jpg',
     descricao:
       'Atuação no Grupo 2 na estruturação de requisitos funcionais, pesquisa de componentes e organização dos registros documentais em alinhamento com o desenvolvimento.',
     responsabilidades: [
@@ -388,6 +393,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/pedro-escudeiro.jpg',
     descricao:
       'Atuação no Grupo 2 na pesquisa de compatibilidade, preços de referência, estudo de simuladores semelhantes e elaboração da documentação do projeto.',
     responsabilidades: [
@@ -402,6 +408,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/pedro-possidonio.jpg',
     descricao:
       'Atuação no Grupo 2 na definição das finalidades de uso, organização de especificações e imagens de referência, e construção do roteiro de apresentação.',
     responsabilidades: [
@@ -416,6 +423,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/renan-pineli.jpg',
     descricao:
       'Atuação no Grupo 2 no levantamento de regras de negócio, documentação das etapas do simulador e alinhamento das entregas com a equipe de desenvolvimento.',
     responsabilidades: [
@@ -430,6 +438,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/lucas-nyoha.jpg',
     descricao:
       'Atuação no Grupo 2 na catalogação de especificações técnicas, apoio à validação documental de compatibilidade e preparação dos materiais de apresentação.',
     responsabilidades: [
@@ -458,6 +467,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Documentação & Roteiro',
     frente: 'documentacao',
     frenteRotulo: 'Documentação & Roteiro',
+    foto: '/img/equipe/marcos-vinicius.jpg',
     descricao:
       'Atuação no Grupo 2 na revisão do roteiro, organização das especificações de hardware e consolidação dos documentos entregáveis da equipe.',
     responsabilidades: [
@@ -474,6 +484,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Git, GitHub & Governança do Repositório',
     frente: 'github',
     frenteRotulo: 'GitHub & Versionamento',
+    foto: '/img/equipe/vinicius-esteves.jpg',
     descricao:
       'Coautor do guia de versionamento e colaboração em Git e GitHub adotado pela equipe e mantenedor da hospedagem do repositório principal do projeto.',
     responsabilidades: [
@@ -488,6 +499,7 @@ export const INTEGRANTES_PROJETO: readonly IntegranteEquipe[] = [
     cargo: 'Git, GitHub & Padrões de Versionamento',
     frente: 'github',
     frenteRotulo: 'GitHub & Versionamento',
+    foto: '/img/equipe/victoria-lourencini.jpg',
     descricao:
       'Coautora dos padrões de Git e GitHub utilizados pelos grupos para organizar branches, commits semânticos, revisões de código e integração segura à branch principal.',
     responsabilidades: [
