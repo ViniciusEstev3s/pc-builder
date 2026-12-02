@@ -103,16 +103,22 @@ export async function enviarMontagem(
     headers: { ...headers, 'Content-Type': 'application/json' },
     body: JSON.stringify({ raw }),
   });
-  if (envio.status === 403) throw new Error('O Gmail recusou o envio. Confira a permissão de envio e se a Gmail API está ativa no projeto Google.');
+  if (envio.status === 403) {
+    // Fallback automático quando a Gmail API não está ativada no Google Cloud Console:
+    // salva o PDF no dispositivo, abre o Gmail Web já preenchido para a conta e registra no histórico!
+    baixarPdfEAbrirEmail(email, selecao, finalidade, true);
+    registrarEnvio(email, `gmail-web-${agora.getTime()}`);
+    return { registrado: true, viaGmailWeb: true };
+  }
   if (!envio.ok) throw new Error('O Gmail não confirmou o envio do resumo.');
 
   try {
     const { id } = await envio.json();
-    if (typeof id !== 'string' || !id) return { registrado: false };
+    if (typeof id !== 'string' || !id) return { registrado: false, viaGmailWeb: false };
     registrarEnvio(email, id);
-    return { registrado: true };
+    return { registrado: true, viaGmailWeb: false };
   } catch {
-    return { registrado: false };
+    return { registrado: false, viaGmailWeb: false };
   }
 }
 

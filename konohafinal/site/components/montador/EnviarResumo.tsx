@@ -5,6 +5,7 @@ import { avisar } from '@/lib/avisos';
 import type { Finalidade, Selecao } from '@/lib/konoha/tipos';
 import { formatarMoeda } from '@/lib/montagem';
 import { baixarPdfEAbrirEmail, enviarMontagem } from '@/lib/enviarMontagem';
+import { registrarEnvio } from '@/lib/historicoEnvios';
 import { baixarPdfOrcamento } from '@/lib/orcamentoPdf';
 import Modal from '@/components/ui/Modal';
 
@@ -57,13 +58,20 @@ export default function EnviarResumo({
     setEnviando(true);
     setErro('');
     try {
-      const { registrado } = await enviarMontagem(usuario, selecao, precoTotal, finalidade);
+      const { registrado, viaGmailWeb } = await enviarMontagem(usuario, selecao, precoTotal, finalidade);
       setAberto(false);
       setConta(null);
-      avisar(
-        registrado ? 'Resumo enviado pelo Gmail.' : 'Resumo enviado. O histórico não pôde ser salvo neste navegador.',
-        { tipo: registrado ? 'sucesso' : 'aviso' },
-      );
+      if (viaGmailWeb) {
+        avisar(
+          'PDF salvo! Como a Gmail API não está ativa no Google Cloud, abrimos o Gmail pronto para você clicar em Enviar.',
+          { tipo: 'sucesso', duracao: 6500 },
+        );
+      } else {
+        avisar(
+          registrado ? 'Resumo enviado pelo Gmail.' : 'Resumo enviado. O histórico não pôde ser salvo neste navegador.',
+          { tipo: registrado ? 'sucesso' : 'aviso' },
+        );
+      }
     } catch (falha) {
       setErro(
         falha instanceof TypeError
@@ -164,11 +172,14 @@ export default function EnviarResumo({
                   type="button"
                   className="btn btn-secundario btn-pequeno"
                   onClick={() => {
+                    const nomePdf = baixarPdfEAbrirEmail(conta, selecao, finalidade, true);
+                    registrarEnvio(conta, `gmail-web-${Date.now()}`);
                     setAberto(false);
                     setConta(null);
+                    avisar(`PDF "${nomePdf}" salvo e rascunho aberto no Gmail!`, { tipo: 'sucesso' });
                   }}
                 >
-                  Cancelar
+                  Abrir no Gmail + PDF
                 </button>
                 <button
                   type="button"
