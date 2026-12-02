@@ -1,5 +1,6 @@
 'use client';
 
+import { avisarProgresso } from '@/lib/avisos';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Bit,
@@ -15,7 +16,7 @@ import {
   parseCircuit,
   simulate,
 } from '../../lib/circuitos/engine';
-import { blank, check, challenges, example, gateExample } from '../../lib/circuitos/challenges';
+import { blank, check, challenges, conquistasCircuito, example, gateExample, idFaseCircuito as phaseId } from '../../lib/circuitos/challenges';
 import { useUsuario } from '@/lib/auth';
 import { calcularNivelEProgressoXP, registrarRecompensaJogo, useProgressoQuiz } from '@/lib/konoha/quizProgresso';
 import styles from './circuit.module.css';
@@ -29,7 +30,6 @@ const uid = () =>
 
 const EMPTY: Circuit = { nodes: [], wires: [] };
 const store = 'konoha.chakra.v1';
-const phaseId = (i: number) => `chakra-phase-${i + 1}`;
 const pinY = (n: Node, p: number, out = false) => n.y + 30 + p * 22 + (out && n.kind === 'FULL' ? 0 : 0);
 const pinX = (n: Node, out = false) => n.x + (out ? 120 : 0);
 
@@ -276,11 +276,8 @@ export default function CircuitGame({ ativo = true }: { ativo?: boolean }) {
       setMsg(r.message);
       return;
     }
-    const medals = [{ id: phaseId(level), nome: ch.title }];
-    if (level === 0) medals.push({ id: 'chakra-truth', nome: 'Mestre da Tabela-Verdade' });
-    if (level === 1) medals.push({ id: 'chakra-engineer', nome: 'Engenheiro de Circuitos' });
-    if (level === 2) medals.push({ id: 'chakra-sum', nome: 'Primeira Soma Binária' });
-    if (level === 3) medals.push({ id: 'chakra-cpu', nome: 'Arquiteto de CPUs' });
+    const { id, nome, idFase } = conquistasCircuito[level];
+    const medals = [{ id: idFase, nome: ch.title }, { id, nome }];
     const reward = registrarRecompensaJogo(usuario?.email, {
       runId: phaseId(level),
       fase: level + 1,
@@ -292,6 +289,7 @@ export default function CircuitGame({ ativo = true }: { ativo?: boolean }) {
       conquistas: medals,
       dadosUsuario: usuario ? { nome: usuario.nome, foto: usuario.foto } : undefined,
     });
+    if (reward.xpGanho) avisarProgresso(`Medalha desbloqueada · ${nome}!`);
     setMsg(`${r.message} ${reward.xpGanho ? `+${reward.xpGanho} XP!` : 'Fase já concluída.'} ${ch.lesson}`);
   };
 

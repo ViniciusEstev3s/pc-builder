@@ -124,7 +124,6 @@ export default function Nav() {
 
           <div className="ml-auto hidden items-center gap-2 lg:flex">
             <BuscaGlobal id="busca-topo" />
-            <LoginGoogle />
           </div>
 
           <span className="ml-auto min-w-0 truncate text-[0.82rem] font-semibold text-[var(--lilac)] lg:hidden" aria-live="polite">
@@ -143,6 +142,7 @@ export default function Nav() {
             </svg>
             Menu
           </button>
+          <LoginGoogle />
         </div>
         {naHistoria && <BarraProgresso />}
       </header>
@@ -175,9 +175,6 @@ export default function Nav() {
                 return <LinkTela key={t.id} id={t.id} rotulo={t.rotulo} atual={ativo} aoClicar={() => setMenu(false)} grande />;
               })}
             </nav>
-            <div className="mt-6">
-              <LoginGoogle />
-            </div>
           </motion.div>
         )}
       </AnimatePresence>

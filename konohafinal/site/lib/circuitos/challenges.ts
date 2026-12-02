@@ -12,3 +12,19 @@ export function check(c:Circuit,level:number){const ch=challenges[level];const b
 export function example(level:number):Circuit{const c=blank(level);let i=0;const gate=(kind:Gate,x:number,y:number)=>{const id=`g${i++}`;c.nodes.push({id,kind,name:kind,x,y});return id};const w=(from:string,to:string,pin=0,port=0)=>c.wires.push({id:`w${c.wires.length}`,from,to,pin,port});if(level===0){const n=gate('NOT',240,140),a=gate('AND',520,60);w('B',n);w('A',a);w(n,a,1);w(a,'F')}else if(level<3){const a=gate(level===1?'OR':'XOR',380,20),b=gate(level===1?'XOR':'AND',380,160);for(const g of [a,b]){w('A',g);w('B',g,1)}w(a,challenges[level].outs[0]);w(b,challenges[level].outs[1])}else{let previous='ZERO';for(let j=0;j<4;j++){const g=gate('FULL',190+j*180,75+j*100);w(`A${j}`,g);w(`B${j}`,g,1);w(previous,g,2,j===0?0:1);w(g,`S${j}`);previous=g}w(previous,'C',0,1)}return c}
 
 export function gateExample(kind:Gate):Circuit {const names=kind==='NOT'?['A']:kind==='FULL'?['A','B','Cin']:['A','B'];const nodes:Node[]=names.map((id,i)=>({id,name:id,kind:'input',value:0,x:30,y:40+i*100}));nodes.push({id:'gate',name:kind,kind,x:380,y:100});const outs=kind==='FULL'?['S','Cout']:['Y'];nodes.push(...outs.map((id,i):Node=>({id,name:id,kind:'output',x:850,y:70+i*110})));const wires:Wire[]=[...names.map((id,i)=>({id:`in${i}`,from:id,port:0,to:'gate',pin:i})),...outs.map((id,i)=>({id:`out${i}`,from:'gate',port:i,to:id,pin:0}))];return {nodes,wires};}
+
+const medalhas = [
+  { id: 'chakra-truth', nome: 'Mestre da Tabela-Verdade' },
+  { id: 'chakra-engineer', nome: 'Engenheiro de Circuitos' },
+  { id: 'chakra-sum', nome: 'Primeira Soma Binária' },
+  { id: 'chakra-cpu', nome: 'Arquiteto de CPUs' },
+];
+
+export const idFaseCircuito = (indice: number) => `chakra-phase-${indice + 1}`;
+
+export const conquistasCircuito = challenges.map((fase, indice) => ({
+  ...medalhas[indice],
+  idFase: idFaseCircuito(indice),
+  titulo: fase.title,
+  descricao: fase.goal,
+}));

@@ -5,6 +5,7 @@ import { gerarRelatorioDesempenho } from '@/lib/konoha/desempenho';
 import { validarMontagemCompleta } from '@/lib/konoha/compatibilidade';
 import type { Finalidade, Selecao } from '@/lib/konoha/tipos';
 import { formatarMoeda, montagem, useMontagem } from '@/lib/montagem';
+import EnviarResumo from './EnviarResumo';
 
 const FINALIDADES: [Finalidade, string][] = [
   ['jogos', 'Jogos'],
@@ -252,10 +253,11 @@ export default function Resultado() {
         </div>
       </details>
 
-      <div>
+      <div className="flex flex-wrap gap-3">
         <a href="#montar" className="btn btn-secundario">
           ← Editar peças
         </a>
+        <EnviarResumo selecao={selecao} precoTotal={r.precoTotal} />
       </div>
     </div>
   );

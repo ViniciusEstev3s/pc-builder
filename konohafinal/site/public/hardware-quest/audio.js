@@ -11,6 +11,7 @@
   const HQAudio = {
     ctx: null, master: null, musica: null, sfx: null, ruidoBuf: null,
     cfg: { master: 0.8, musica: 0.45, sfx: 0.8 },
+    silenciadoPeloSite: false,
     musicaLigada: false, musicaPausada: false, proxNota: 0, passoMusica: 0, timer: null,
     ultimo: {},
 
@@ -48,7 +49,7 @@
     aplicarVolumes() {
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
-      this.master.gain.setTargetAtTime(this.cfg.master, t, 0.05);
+      this.master.gain.setTargetAtTime(this.silenciadoPeloSite ? 0 : this.cfg.master, t, 0.05);
       this.musica.gain.setTargetAtTime(this.musicaPausada ? this.cfg.musica * 0.08 : this.cfg.musica * 0.32, t, 0.15);
       this.sfx.gain.setTargetAtTime(this.cfg.sfx, t, 0.05);
     },

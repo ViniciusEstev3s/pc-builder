@@ -1,12 +1,14 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { usePreferencia } from '@/lib/preferencias';
 
 export default function Confetti() {
+  const reduzirAnimacoes = usePreferencia('reduzirAnimacoes');
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || reduzirAnimacoes) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -70,7 +72,9 @@ export default function Confetti() {
       window.removeEventListener('resize', onResize);
       cancelAnimationFrame(animId);
     };
-  }, []);
+  }, [reduzirAnimacoes]);
+
+  if (reduzirAnimacoes) return null;
 
   return (
     <canvas

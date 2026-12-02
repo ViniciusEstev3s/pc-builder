@@ -24,7 +24,6 @@ import {
 import {
   alternarSomQuiz,
   pararTodosOsSonsQuiz,
-  quizSomAtivo,
   tocarSomAcertoNinja,
   tocarSomConclusaoFase,
   tocarSomEntradaQuiz,
@@ -35,6 +34,8 @@ import MapaProgressoNinja, {
   type MovimentoNarutoPendente,
 } from '@/components/quiz/MapaProgressoNinja';
 import Confetti from '@/components/ui/Confetti';
+import { avisarProgresso } from '@/lib/avisos';
+import { usePreferencia } from '@/lib/preferencias';
 import Modal from '@/components/ui/Modal';
 
 const LETRAS = ['A', 'B', 'C', 'D'];
@@ -245,6 +246,7 @@ function ArenaQuiz({
 
       if (res.subiuDeNivel) {
         tocarSomSubirNivel();
+        avisarProgresso(`Nova patente ninja · ${DADOS_PATENTES[res.progresso.patenteGeral].nome}!`);
       } else {
         tocarSomConclusaoFase();
       }
@@ -651,7 +653,7 @@ export default function Quiz() {
   const [modalRegrasAberto, setModalRegrasAberto] = useState(false);
   const [modalJornadaConcluida, setModalJornadaConcluida] = useState(false);
 
-  const [somAtivo, setSomAtivo] = useState(true);
+  const somAtivo = usePreferencia('som');
   const [narutoIndice, setNarutoIndice] = useState(0);
   const [movimentoPendente, setMovimentoPendente] = useState<MovimentoNarutoPendente | null>(null);
   const [celebracaoFinalPendente, setCelebracaoFinalPendente] = useState(false);
@@ -669,13 +671,10 @@ export default function Quiz() {
     [progresso]
   );
 
-  // Sincroniza preferência inicial de áudio e limpa áudio ao desmontar
   useEffect(() => {
-    setSomAtivo(quizSomAtivo());
-    return () => {
-      pararTodosOsSonsQuiz();
-    };
-  }, []);
+    if (!somAtivo) pararTodosOsSonsQuiz();
+    return pararTodosOsSonsQuiz;
+  }, [somAtivo]);
 
   // Ambientação ninja curta ao entrar no Quiz (respeita política de autoplay dos navegadores)
   useEffect(() => {
@@ -720,10 +719,7 @@ export default function Quiz() {
     salvarPosicaoNaruto(usuario?.email, clamped);
   }, [usuario?.email, progresso, totalFasesConcluidas, movimentoPendente, temaAtivo, faseAtivaEraNova]);
 
-  const handleAlternarSom = useCallback(() => {
-    const novo = alternarSomQuiz();
-    setSomAtivo(novo);
-  }, []);
+  const handleAlternarSom = alternarSomQuiz;
 
   const iniciarMaratona = () => {
     tocarSomInicioMissao();

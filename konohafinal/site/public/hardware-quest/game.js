@@ -2247,6 +2247,8 @@
     const d = e.data;
     if (!d || d.origem !== 'konoha-site') return;
     if (d.tipo === 'perfil') {
+      A.silenciadoPeloSite = d.som === false;
+      A.aplicarVolumes();
       J.perfilSite = { nome: d.nome, nivel: d.nivel, patente: d.patente, xp: d.xp, kcoins: d.kcoins };
       if (J.tela === 'menu') telaMenu();
     }

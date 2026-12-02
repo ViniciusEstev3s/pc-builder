@@ -7,12 +7,12 @@ import {
   fecharModalLogin,
   executarFluxoGoogle,
   entrarVisitanteDemo,
-  sairUsuario,
   obterClientId,
   salvarClientId,
 } from '@/lib/auth';
 import { avisar } from '@/lib/avisos';
 import Modal from './ui/Modal';
+import MenuConta from './perfil/MenuConta';
 
 export default function LoginGoogle() {
   const usuario = useUsuario();
@@ -43,28 +43,7 @@ export default function LoginGoogle() {
     setCarregando(false);
   };
 
-  if (usuario) {
-    return (
-      <div className="flex min-w-0 items-center gap-2">
-        <span
-          className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--ink)] px-2.5 py-1 text-[0.8rem] font-semibold text-[var(--fg)]"
-          title={usuario.email}
-        >
-          {usuario.foto ? (
-            <img src={usuario.foto} alt="" className="h-4 w-4 rounded-full object-cover" />
-          ) : (
-            <span className="grid h-4 w-4 place-items-center rounded-full bg-[var(--violet)] text-[0.6rem] font-bold text-[#111]">
-              {usuario.email[0].toUpperCase()}
-            </span>
-          )}
-          <span className="max-w-[14ch] truncate">{usuario.email}</span>
-        </span>
-        <button type="button" onClick={sairUsuario} className="btn btn-secundario btn-pequeno">
-          Sair
-        </button>
-      </div>
-    );
-  }
+  if (usuario) return <MenuConta usuario={usuario} />;
 
   return (
     <>
@@ -72,7 +51,8 @@ export default function LoginGoogle() {
         type="button"
         onClick={clicarEntrar}
         disabled={carregando}
-        className="btn btn-secundario btn-pequeno inline-flex items-center gap-1.5"
+        aria-label={carregando ? 'Conectando ao Google' : 'Entrar com Google'}
+        className="btn btn-secundario btn-pequeno inline-flex h-10 shrink-0 items-center gap-1.5"
       >
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden>
           <path
@@ -92,14 +72,14 @@ export default function LoginGoogle() {
             d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2-6.4-4.8L1.9 16.4C3.7 20.4 7.5 23 12 23z"
           />
         </svg>
-        <span>{carregando ? 'Conectando…' : 'Entrar com Google'}</span>
+        <span className="hidden lg:inline">{carregando ? 'Conectando…' : 'Entrar com Google'}</span>
       </button>
 
       <Modal aberto={modalAberto} aoFechar={fecharModalLogin} titulo="Autenticação com Google (OAuth 2.0)">
         <div className="space-y-4 text-[0.92rem] leading-relaxed text-[var(--fg2)]">
           <p>
             O <strong>Konoha Hardware</strong> utiliza a biblioteca oficial do Google Identity Services (OAuth 2.0 com escopos{' '}
-            <code className="mono rounded bg-[var(--ink)] px-1.5 py-0.5 text-[0.82rem]">openid email profile</code>) para identificar o usuário e sincronizar seu progresso, medalhas e patentes do quiz.
+            <code className="mono rounded bg-[var(--ink)] px-1.5 py-0.5 text-[0.82rem]">openid email profile</code>) para identificar sua conta e associar a ela o progresso, as medalhas e as patentes salvos neste navegador.
           </p>
 
           <div className="rounded-xl border border-[var(--line)] bg-[var(--ink)] p-4 text-[0.86rem]">

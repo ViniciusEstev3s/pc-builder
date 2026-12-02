@@ -1,5 +1,8 @@
 'use client';
 import dynamic from 'next/dynamic';
+import { MotionConfig } from 'framer-motion';
+import { useEffect } from 'react';
+import { usePreferencia } from '@/lib/preferencias';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import HelpDock from '@/components/HelpDock';
@@ -49,11 +52,16 @@ const TELA = {
  */
 export default function Page() {
   const { tela } = useRota();
+  const reduzirAnimacoes = usePreferencia('reduzirAnimacoes');
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-reduzir-animacoes', reduzirAnimacoes);
+    return () => document.documentElement.removeAttribute('data-reduzir-animacoes');
+  }, [reduzirAnimacoes]);
   useEfeitosDaRota();
   const Atual = TELA[tela];
   const chave = ehTelaAprendizado(tela) ? 'aprendizado' : tela;
   return (
-    <>
+    <MotionConfig reducedMotion={reduzirAnimacoes ? 'always' : 'never'}>
       <Nav />
       <main id="conteudo" className="relative" tabIndex={-1}>
         <Atual key={chave} />
@@ -62,7 +70,7 @@ export default function Page() {
       <HelpDock />
       <Avisos />
       <Confirmacao />
-    </>
+    </MotionConfig>
   );
 }
 

@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { abrirModalLogin, useUsuario } from '@/lib/auth';
-import { avisar } from '@/lib/avisos';
+import { avisarProgresso } from '@/lib/avisos';
+import { usePreferencia } from '@/lib/preferencias';
 import {
   calcularNivelEProgressoXP,
   registrarRecompensaJogo,
@@ -47,6 +48,7 @@ export default function Jogo() {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const usuario = useUsuario();
+  const som = usePreferencia('som');
   const progresso = useProgressoQuiz(usuario?.email);
   const infoNivel = calcularNivelEProgressoXP(progresso.totalXp);
   const totalConquistas = Object.keys(progresso.conquistasJogo || {}).length;
@@ -63,10 +65,11 @@ export default function Jogo() {
         patente: infoNivel.dadosPatente.nome,
         xp: progresso.totalXp,
         kcoins: progresso.kcoins || 0,
+        som,
       },
       window.location.origin
     );
-  }, [usuario?.nome, progresso.nome, progresso.totalXp, progresso.kcoins, infoNivel.nivel, infoNivel.dadosPatente.nome]);
+  }, [usuario?.nome, progresso.nome, progresso.totalXp, progresso.kcoins, infoNivel.nivel, infoNivel.dadosPatente.nome, som]);
 
   // Sincroniza perfil sempre que XP/K-Coins ou login mudarem
   useEffect(() => {
@@ -98,10 +101,7 @@ export default function Jogo() {
 
         if (res.xpGanho > 0 || res.kcoinsGanhos > 0) {
           const msgNivel = res.subiuDeNivel ? ` · Subiu para o Nível ${res.nivelAtual}!` : '';
-          avisar(`+${res.xpGanho} XP e +${res.kcoinsGanhos} K-Coins salvos na sua conta Konoha${msgNivel}`, {
-            tipo: 'sucesso',
-            duracao: 6000,
-          });
+          avisarProgresso(`+${res.xpGanho} XP e +${res.kcoinsGanhos} K-Coins salvos na sua conta Konoha${msgNivel}`);
         }
       }
     };

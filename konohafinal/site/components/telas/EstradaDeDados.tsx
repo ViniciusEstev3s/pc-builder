@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUsuario } from '@/lib/auth';
-import { avisar } from '@/lib/avisos';
+import { avisarProgresso } from '@/lib/avisos';
 import {
   calcularMetricasBarramento,
   LISTA_TIPOS_PACOTES,
@@ -443,10 +443,7 @@ export default function EstradaDeDados() {
 
       if (resultadoXP.xpGanho > 0 || resultadoXP.kcoinsGanhos > 0) {
         const msgNivel = resultadoXP.subiuDeNivel ? ` · Subiu para o Nível ${resultadoXP.nivelAtual}!` : '';
-        avisar(
-          `+${resultadoXP.xpGanho} XP e +${resultadoXP.kcoinsGanhos} K-Coins conquistados na Estrada de Dados${msgNivel}`,
-          { tipo: 'sucesso', duracao: 5500 }
-        );
+        avisarProgresso(`+${resultadoXP.xpGanho} XP e +${resultadoXP.kcoinsGanhos} K-Coins conquistados na Estrada de Dados${msgNivel}`, 5500);
       }
 
       // Salva recorde local da missão

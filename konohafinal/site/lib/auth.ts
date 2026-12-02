@@ -8,6 +8,8 @@ export const CHAVE_CLIENT_ID = 'konoha_google_client_id';
 export interface UsuarioGoogle {
   email: string;
   nome: string;
+  nomeDado?: string;
+  sobrenome?: string;
   token: string;
   foto?: string;
   demo?: boolean;
@@ -19,6 +21,8 @@ type GoogleOAuth = {
       initTokenClient: (cfg: {
         client_id: string;
         scope: string;
+        include_granted_scopes?: boolean;
+        login_hint?: string;
         callback: (r: { access_token?: string; error?: string; error_description?: string }) => void;
         error_callback?: (e: { type?: string }) => void;
       }) => { requestAccessToken: (o?: { prompt?: string }) => void };
@@ -69,15 +73,19 @@ export function inicializarAuth(): void {
   }
 
   window.addEventListener('storage', (e) => {
-    if (e.key === CHAVE_SESSAO) {
-      try {
-        usuarioAtual = e.newValue ? JSON.parse(e.newValue) : null;
-        notificarAuth();
-      } catch {
-        usuarioAtual = null;
-        notificarAuth();
-      }
+    if (e.key !== CHAVE_SESSAO || e.storageArea !== localStorage) return;
+    try {
+      usuarioAtual = e.newValue ? JSON.parse(e.newValue) : null;
+    } catch {
+      usuarioAtual = null;
     }
+    try {
+      if (usuarioAtual && e.newValue) sessionStorage.setItem(CHAVE_SESSAO, e.newValue);
+      else sessionStorage.removeItem(CHAVE_SESSAO);
+    } catch {
+      /* storage indisponível */
+    }
+    notificarAuth();
   });
 }
 
@@ -178,21 +186,25 @@ export function salvarClientId(id: string): void {
   }
 }
 
+let scriptGoogle: Promise<void> | null = null;
+
 export function carregarScriptGoogle(): Promise<void> {
-  if (typeof window !== 'undefined' && window.google?.accounts?.oauth2) return Promise.resolve();
-  return new Promise((ok, falha) => {
-    const scriptExistente = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-    if (scriptExistente) {
-      ok();
-      return;
-    }
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  if (scriptGoogle) return scriptGoogle;
+
+  scriptGoogle = new Promise<void>((ok, falha) => {
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = () => ok();
-    s.onerror = () => falha(new Error('Falha ao carregar script do Google'));
+    s.onerror = () => {
+      s.remove();
+      scriptGoogle = null;
+      falha(new Error('Falha ao carregar o serviço do Google.'));
+    };
     document.head.appendChild(s);
   });
+  return scriptGoogle;
 }
 
 export async function executarFluxoGoogle(clientId: string): Promise<UsuarioGoogle | null> {
@@ -208,6 +220,7 @@ export async function executarFluxoGoogle(clientId: string): Promise<UsuarioGoog
       const cliente = window.google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: 'openid email profile',
+        include_granted_scopes: false,
         callback: async (r) => {
           if (r.error || !r.access_token) {
             avisar('O Google não autorizou o login. Verifique as credenciais.', { tipo: 'aviso' });
@@ -223,6 +236,8 @@ export async function executarFluxoGoogle(clientId: string): Promise<UsuarioGoog
             const u: UsuarioGoogle = {
               email: perfil.email,
               nome: perfil.name || perfil.email,
+              nomeDado: perfil.given_name,
+              sobrenome: perfil.family_name,
               token: r.access_token,
               foto: perfil.picture,
             };

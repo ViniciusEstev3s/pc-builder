@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { validarPerfil } from './validar-perfil.mjs';
 
 // require() também encontra um Playwright instalado globalmente
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -35,7 +36,12 @@ const ok = (c, m) => {
   console.log((c ? 'OK    ' : 'FALHA ') + m);
 };
 
-  const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+  const executavel = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+  const b = await chromium.launch({
+    ...(executavel ? { executablePath: executavel } : { channel: 'chrome' }),
+    headless: true,
+    args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
+  });
   const errs = [];
   const p = await b.newPage({ viewport: { width: 1366, height: 860 } });
   p.on('pageerror', e => errs.push('PAGE ' + e.message));
@@ -179,6 +185,8 @@ const ok = (c, m) => {
   await m.goto(U + '#resultado'); await m.waitForTimeout(800);
   const largoR = await m.evaluate(() => [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > 392 && !e.closest('.overflow-x-auto')).length);
   ok(largoR === 0, 'celular: resultado cabe na tela (' + largoR + ')');
+
+  await validarPerfil(b, U, ok, errs);
 
   console.log('\nErros de console:', errs.length ? '\n' + errs.join('\n') : 'nenhum');
   await b.close();

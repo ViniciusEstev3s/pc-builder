@@ -188,6 +188,15 @@ h3 {
   }
 }
 
+[data-reduzir-animacoes] *,
+[data-reduzir-animacoes] *::before,
+[data-reduzir-animacoes] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* ---------- HUD do hero ---------- */
 .hud {
   --hud: #ff6a13;

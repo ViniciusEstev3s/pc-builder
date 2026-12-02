@@ -1,6 +1,7 @@
 'use client';
 /** Avisos curtos (toasts). Usados só quando algo sai da montagem, sempre com "Desfazer". */
 import { useSyncExternalStore } from 'react';
+import { lerPreferencia } from './preferencias';
 
 export type Aviso = { id: number; texto: string; tipo: 'info' | 'aviso' | 'sucesso'; acao?: { rotulo: string; fn: () => void } };
 
@@ -17,6 +18,10 @@ export function avisar(texto: string, opcoes: { tipo?: Aviso['tipo']; acao?: Avi
   emitir();
   setTimeout(() => fecharAviso(id), opcoes.duracao ?? 6000);
   return id;
+}
+
+export function avisarProgresso(texto: string, duracao?: number) {
+  if (lerPreferencia('avisosProgresso')) avisar(texto, { tipo: 'sucesso', duracao });
 }
 
 export function fecharAviso(id: number) {

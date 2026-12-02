@@ -1,5 +1,6 @@
 'use client';
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
+import { definirPreferencia, lerPreferencia } from '@/lib/preferencias';
 
 export type PatenteNinja =
   | 'ESTUDANTE'
@@ -261,7 +262,6 @@ export interface PerfilProgressoQuiz {
 }
 
 const CHAVE_PREFIXO = 'konoha_quiz_v2_';
-const CHAVE_AUDIO = 'konoha_quiz_som_ativo';
 const ouvintes = new Set<() => void>();
 
 function emitirMudanca() {
@@ -738,6 +738,7 @@ export function limparHistoricoUsuario(email?: string | null): void {
 }
 
 export function useProgressoQuiz(email?: string | null): PerfilProgressoQuiz {
+  const vazioServidor = useMemo(() => criarPerfilVazio(email || 'visitante'), [email]);
   return useSyncExternalStore(
     (cb) => {
       ouvintes.add(cb);
@@ -746,7 +747,7 @@ export function useProgressoQuiz(email?: string | null): PerfilProgressoQuiz {
       };
     },
     () => obterProgressoUsuario(email),
-    () => criarPerfilVazio(email || 'visitante'),
+    () => vazioServidor,
   );
 }
 
@@ -790,21 +791,16 @@ function obterAudioContext(): AudioContext | null {
 }
 
 export function somHabilitado(): boolean {
-  if (typeof window === 'undefined') return true;
-  return localStorage.getItem(CHAVE_AUDIO) !== '0';
+  return lerPreferencia('som');
 }
 
 export function alternarSom(): boolean {
-  if (typeof window === 'undefined') return true;
-  const atual = somHabilitado();
-  const novo = !atual;
   try {
-    localStorage.setItem(CHAVE_AUDIO, novo ? '1' : '0');
+    definirPreferencia('som', !somHabilitado());
   } catch {
-    /* segue */
+    /* storage indisponível */
   }
-  emitirMudanca();
-  return novo;
+  return somHabilitado();
 }
 
 function tocarTom(
@@ -814,8 +810,9 @@ function tocarTom(
   tipo: OscillatorType = 'sine',
   volume: number = 0.15
 ) {
+  if (!somHabilitado()) return;
   const ctx = obterAudioContext();
-  if (!ctx || !somHabilitado()) return;
+  if (!ctx) return;
 
   try {
     const osc = ctx.createOscillator();

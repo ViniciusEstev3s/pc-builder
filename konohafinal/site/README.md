@@ -15,7 +15,11 @@ npm run build:relativo   # site estático com caminhos relativos (subpasta, arte
 npm run test:fluxos      # testes de ponta a ponta (precisa de um build e do Playwright)
 ```
 
-Login com Google é opcional: defina `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (ID do cliente OAuth "Aplicativo da Web", com a origem do site autorizada no Google Cloud Console) antes do build. Sem essa variável, o botão não aparece.
+O login com Google é opcional. Defina `NEXT_PUBLIC_GOOGLE_CLIENT_ID` antes do build ou informe o ID na janela de login. Use um cliente OAuth do tipo Aplicativo da Web e autorize a origem do site no Google Cloud Console.
+
+Para enviar o resumo do **Montar seu PC** pela conta conectada, habilite a Gmail API no mesmo projeto Google Cloud e configure o escopo `https://www.googleapis.com/auth/gmail.send` na tela de consentimento OAuth. Se o app OAuth estiver em modo de teste, adicione a conta à lista de usuários de teste. A autorização de envio é solicitada no resultado da montagem.
+
+Os dados editáveis do perfil e o histórico de envios confirmados ficam neste navegador, vinculados à conta conectada. O histórico registra apenas o identificador e a data de cada envio feito pelo site.
 
 ## Telas
 
@@ -66,6 +70,8 @@ Para mudar preços ou especificações, edite `lib/konoha/pecas.ts`; totais, com
 ## Testes
 
 `tests/fluxos.mjs` abre o site num navegador real e confere 44 pontos: montar as 8 peças, resultado, Voltar do navegador, remover e desfazer, limpar com confirmação, persistência após recarregar, incompatibilidades com motivo, busca de peças e termos, PCs prontos com confirmação de substituição, "Conferir minhas peças", quiz pelo teclado, ajuda contextual, atalhos, link do montador para a explicação 3D, e celular (barra fixa, menu, nada passando da largura da tela).
+
+A suíte também valida o painel de conta, as preferências e o histórico com respostas simuladas de Google OAuth e Gmail. Para usar um navegador Chromium já instalado, informe o caminho em `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
 
 ## Limitações conhecidas
 

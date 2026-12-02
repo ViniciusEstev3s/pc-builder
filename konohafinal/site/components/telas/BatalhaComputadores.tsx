@@ -2,10 +2,10 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUsuario } from '@/lib/auth';
-import { avisar } from '@/lib/avisos';
+import { avisar, avisarProgresso } from '@/lib/avisos';
+import { usePreferencia } from '@/lib/preferencias';
 import {
   alternarSomBatalha,
-  batalhaSomAtivo,
   tocarSomConfrontoCartoon,
   tocarSomEncaixePeca,
   tocarSomFecharGabinete,
@@ -507,7 +507,7 @@ export default function BatalhaComputadores() {
   const usuario = useUsuario();
 
   // Preferências de acessibilidade e áudio
-  const [somAtivo, setSomAtivo] = useState<boolean>(true);
+  const somAtivo = usePreferencia('som');
   const [modoLeve, setModoLeve] = useState<boolean>(false);
 
   // Estado da seleção
@@ -543,7 +543,6 @@ export default function BatalhaComputadores() {
   }, []);
 
   useEffect(() => {
-    setSomAtivo(batalhaSomAtivo());
     if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       setModoLeve(true);
     }
@@ -726,10 +725,10 @@ export default function BatalhaComputadores() {
 
     if (rec.subiuDeNivel) {
       tocarSomSubirNivel();
-      avisar(`🎉 +${rec.xpGanho} XP e +${rec.kcoinsGanhos} K-Coins! Você subiu de patente ninja!`, { tipo: 'sucesso' });
+      avisarProgresso(`🎉 +${rec.xpGanho} XP e +${rec.kcoinsGanhos} K-Coins! Você subiu de patente ninja!`);
     } else if (rec.xpGanho > 0) {
       tocarSomAcerto();
-      avisar(`⚔️ Resposta certa! +${rec.xpGanho} XP e +${rec.kcoinsGanhos} K-Coins adicionados ao seu perfil.`, { tipo: 'sucesso' });
+      avisarProgresso(`⚔️ Resposta certa! +${rec.xpGanho} XP e +${rec.kcoinsGanhos} K-Coins adicionados ao seu perfil.`);
     } else {
       tocarSomAcerto();
     }
@@ -831,7 +830,7 @@ export default function BatalhaComputadores() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setSomAtivo(alternarSomBatalha())}
+              onClick={alternarSomBatalha}
               className="btn btn-secundario btn-pequeno"
               aria-pressed={somAtivo}
               title="Ativar ou desativar efeitos sonoros"
