@@ -4,6 +4,8 @@ import { avisar } from './avisos';
 
 const LEGACY_SESSION_KEY = 'konoha-usuario-google';
 const LEGACY_CLIENT_ID_KEY = 'konoha_google_client_id';
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '237903773328-68enk6auh5td0qs9f2p4d0e6me3dafa3.apps.googleusercontent.com';
 
 export interface UsuarioGoogle {
   id?: string;
@@ -65,7 +67,7 @@ const MENSAGENS_ERRO_OAUTH: Record<string, string> = {
   google_denied: 'O Google recusou a autenticação. Verifique se a conta tem permissão no projeto OAuth.',
   invalid_state: 'A verificação de segurança da sessão expirou. Tente entrar com o Google novamente.',
   oauth_config:
-    'Login com Google ainda não está totalmente configurado no servidor (verifique GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET).',
+    'A autenticação com o Google está temporariamente indisponível. Tente novamente em instantes ou use o modo demonstração.',
   token_exchange: 'Não foi possível validar o código de autorização com o Google. Confira a Redirect URI configurada.',
   userinfo_failed: 'Não foi possível ler os dados básicos do perfil na conta Google.',
   server_error: 'Falha de comunicação com o servidor ou banco de dados ao iniciar sua sessão. Tente novamente.',
@@ -297,7 +299,7 @@ export function useErroLogin(): string | null {
 
 export function obterClientId(): string {
   if (configAuth?.googleClientId) return configAuth.googleClientId;
-  return (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+  return (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim();
 }
 
 let scriptGoogle: Promise<void> | null = null;
@@ -337,10 +339,8 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
   const clientId = cfg?.googleClientId || obterClientId();
 
   if (!clientId) {
-    const erro =
-      'O login com Google não está configurado no servidor. Defina GOOGLE_CLIENT_ID nas variáveis de ambiente.';
+    const erro = 'Login com Google temporariamente indisponível. Tente novamente em instantes.';
     definirErroLogin(erro);
-    avisar(erro, { tipo: 'aviso' });
     return { ok: false, erro };
   }
 
@@ -357,7 +357,6 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
       if (!window.google?.accounts?.oauth2) {
         const erro = 'Serviço do Google indisponível no momento. Tente novamente em instantes.';
         definirErroLogin(erro);
-        avisar(erro, { tipo: 'aviso' });
         resolve({ ok: false, erro });
         return;
       }
@@ -371,9 +370,8 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
             const erro =
               r.error === 'access_denied'
                 ? 'Login cancelado pelo usuário na tela do Google.'
-                : 'O Google não autorizou o login. Verifique se a origem do site está autorizada no Google Cloud Console.';
+                : 'O Google não autorizou o login. Verifique se esta conta tem acesso ou tente novamente.';
             definirErroLogin(erro);
-            avisar(erro, { tipo: 'aviso' });
             resolve({ ok: false, erro });
             return;
           }
@@ -400,7 +398,6 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
               const erro =
                 payload.error || 'Falha de comunicação com o servidor ao criar sua sessão autenticada.';
               definirErroLogin(erro);
-              avisar(erro, { tipo: 'aviso' });
               resolve({ ok: false, erro });
               return;
             }
@@ -414,7 +411,6 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
           } catch {
             const erro = 'Falha de comunicação com o servidor. Verifique sua conexão e tente novamente.';
             definirErroLogin(erro);
-            avisar(erro, { tipo: 'aviso' });
             resolve({ ok: false, erro });
           }
         },
@@ -424,7 +420,6 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
               ? 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente novamente.'
               : 'Login cancelado: a janela de autenticação do Google foi fechada.';
           definirErroLogin(erro);
-          avisar(erro, { tipo: 'aviso' });
           resolve({ ok: false, erro });
         },
       });
@@ -433,7 +428,6 @@ export async function iniciarLoginGoogle(): Promise<ResultadoLoginGoogle> {
     } catch {
       const erro = 'Erro de conexão ao contatar o serviço Google Identity.';
       definirErroLogin(erro);
-      avisar(erro, { tipo: 'aviso' });
       resolve({ ok: false, erro });
     }
   });

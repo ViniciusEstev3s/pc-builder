@@ -45,8 +45,15 @@ export function getAppOrigin(request?: NextRequest | Request): string {
   return 'http://localhost:3000';
 }
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '237903773328-68enk6auh5td0qs9f2p4d0e6me3dafa3.apps.googleusercontent.com';
+
 export function getGoogleOAuthConfig() {
-  const clientId = (process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '').trim();
+  const clientId = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+    DEFAULT_GOOGLE_CLIENT_ID
+  ).trim();
   const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
   const hasDatabase = Boolean(process.env.DATABASE_URL?.trim());
   const hasEncryptionKey = Boolean(process.env.ENCRYPTION_KEY?.trim());
