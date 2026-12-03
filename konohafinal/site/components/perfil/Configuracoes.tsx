@@ -4,15 +4,15 @@ import { sairUsuario } from '@/lib/auth';
 import type { DadosPerfil } from '@/lib/perfil';
 import { definirPreferencia, usePreferencia } from '@/lib/preferencias';
 
-export default function Configuracoes({ perfil, salvar }: { perfil: DadosPerfil; salvar: (alteracoes: Partial<DadosPerfil>) => void }) {
+export default function Configuracoes({ perfil, salvar }: { perfil: DadosPerfil; salvar: (alteracoes: Partial<DadosPerfil>) => Promise<void> | void }) {
   const som = usePreferencia('som');
   const reduzirAnimacoes = usePreferencia('reduzirAnimacoes');
   const avisosProgresso = usePreferencia('avisosProgresso');
   const [erro, setErro] = useState(false);
 
-  function aplicar(alterar: () => void) {
+  async function aplicar(alterar: () => Promise<void> | void) {
     try {
-      alterar();
+      await alterar();
       setErro(false);
     } catch {
       setErro(true);

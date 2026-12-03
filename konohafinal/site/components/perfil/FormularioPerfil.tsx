@@ -7,11 +7,12 @@ import styles from './perfil.module.css';
 export default function FormularioPerfil({ usuario, perfil, salvar }: {
   usuario: UsuarioGoogle;
   perfil: DadosPerfil;
-  salvar: (alteracoes: Partial<DadosPerfil>) => void;
+  salvar: (alteracoes: Partial<DadosPerfil>) => Promise<void> | void;
 }) {
   const [campos, setCampos] = useState({ nome: perfil.nome, sobrenome: perfil.sobrenome, telefone: perfil.telefone });
   const [editarTelefone, setEditarTelefone] = useState(false);
   const [erroTelefone, setErroTelefone] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [feedback, setFeedback] = useState<'salvo' | 'erro' | null>(null);
   const mascarado = perfil.ocultarTelefone && Boolean(perfil.telefone) && !editarTelefone;
 
@@ -21,7 +22,7 @@ export default function FormularioPerfil({ usuario, perfil, salvar }: {
     if (campo === 'telefone') setErroTelefone(false);
   }
 
-  function enviar(evento: FormEvent<HTMLFormElement>) {
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setFeedback(null);
     const telefone = formatarTelefone(campos.telefone);
@@ -37,13 +38,16 @@ export default function FormularioPerfil({ usuario, perfil, salvar }: {
       telefone,
     };
 
+    setSalvando(true);
     try {
-      salvar(dados);
+      await salvar(dados);
       setCampos({ nome: dados.nome, sobrenome: dados.sobrenome, telefone });
       setEditarTelefone(false);
       setFeedback('salvo');
     } catch {
       setFeedback('erro');
+    } finally {
+      setSalvando(false);
     }
   }
 
@@ -92,11 +96,17 @@ export default function FormularioPerfil({ usuario, perfil, salvar }: {
         {erroTelefone && <p id="perfil-telefone-erro" role="alert" className="mt-2 text-red-700">Informe um telefone com DDD ou use + e o código do país.</p>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn btn-primario btn-pequeno">Salvar alterações</button>
+        <button type="submit" disabled={salvando} className="btn btn-primario btn-pequeno">
+          {salvando ? 'Salvando…' : 'Salvar alterações'}
+        </button>
         {feedback === 'salvo' && <p role="status" className="font-semibold text-emerald-800">Alterações salvas.</p>}
-        {feedback === 'erro' && <p role="alert" className="font-semibold text-red-700">Não foi possível salvar neste navegador.</p>}
+        {feedback === 'erro' && <p role="alert" className="font-semibold text-red-700">Não foi possível salvar no servidor.</p>}
       </div>
-      <p className="text-xs text-[var(--muted)]">As edições de perfil ficam neste navegador.</p>
+      <p className="text-xs text-[var(--muted)]">
+        {usuario.demo
+          ? 'Modo demonstração: alterações ficam apenas na memória desta sessão.'
+          : 'Seus dados são salvos no PostgreSQL e o telefone é criptografado com AES-256-GCM.'}
+      </p>
     </form>
   );
 }

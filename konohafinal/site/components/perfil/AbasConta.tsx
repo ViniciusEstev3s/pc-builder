@@ -1,5 +1,5 @@
 'use client';
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import type { UsuarioGoogle } from '@/lib/auth';
 import { lerDadosPerfil, salvarDadosPerfil, type DadosPerfil } from '@/lib/perfil';
 import Conquistas from './Conquistas';
@@ -19,8 +19,13 @@ export default function AbasConta({ usuario }: { usuario: UsuarioGoogle }) {
   const [atual, setAtual] = useState(0);
   const [perfil, setPerfil] = useState(() => lerDadosPerfil(usuario));
 
-  function salvar(alteracoes: Partial<DadosPerfil>) {
-    setPerfil(salvarDadosPerfil(usuario, alteracoes));
+  useEffect(() => {
+    setPerfil(lerDadosPerfil(usuario));
+  }, [usuario]);
+
+  async function salvar(alteracoes: Partial<DadosPerfil>) {
+    const atualizado = await salvarDadosPerfil(usuario, alteracoes);
+    setPerfil(atualizado);
   }
 
   function navegar(evento: KeyboardEvent<HTMLButtonElement>, indice: number) {

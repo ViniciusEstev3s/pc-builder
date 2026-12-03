@@ -9,17 +9,56 @@ Site para quem quer entender as peças de um computador e montar um PC sem errar
 
 ```bash
 npm install
-npm run dev              # http://localhost:3000
-npm run build            # site estático em out/ (hospedagem na raiz do domínio)
-npm run build:relativo   # site estático com caminhos relativos (subpasta, artefato, GitHub Pages)
-npm run test:fluxos      # testes de ponta a ponta (precisa de um build e do Playwright)
+npx prisma migrate deploy  # aplica as tabelas users, oauth_tokens e sessions no PostgreSQL
+npm run dev                # http://localhost:3000
+npm run build              # gera Prisma Client + build de produção compatível com Vercel
+npm run start              # sobe o servidor de produção local
+npm run build:relativo     # exportação estática opcional com caminhos relativos
+npm run test:fluxos        # testes de ponta a ponta (Playwright)
 ```
 
-O login com Google é opcional. Defina `NEXT_PUBLIC_GOOGLE_CLIENT_ID` antes do build ou informe o ID na janela de login. Use um cliente OAuth do tipo Aplicativo da Web e autorize a origem do site no Google Cloud Console.
+## Autenticação Google OAuth 2.0, PostgreSQL e Criptografia (Deploy na Vercel)
 
-Para enviar o resumo do **Montar seu PC** pela conta conectada, habilite a Gmail API no mesmo projeto Google Cloud e configure o escopo `https://www.googleapis.com/auth/gmail.send` na tela de consentimento OAuth. Se o app OAuth estiver em modo de teste, adicione a conta à lista de usuários de teste. A autorização de envio é solicitada no resultado da montagem.
+O login com Google utiliza sessão gerenciada no servidor via **cookie `HttpOnly`** (`SameSite=Lax`, `Secure` em produção), persistência em **PostgreSQL** via **Prisma** (com instância singleton compatível com connection pooling serverless — Neon, Supabase ou Vercel Postgres) e criptografia **AES-256-GCM** (`IV` aleatório único por operação + validação de tag de autenticação) antes de gravar tokens OAuth (`access_token`, `refresh_token`, `id_token`) e telefone do perfil no banco. Nenhum token OAuth sensível é armazenado em `localStorage`.
 
-Os dados editáveis do perfil e o histórico de envios confirmados ficam neste navegador, vinculados à conta conectada. O histórico registra apenas o identificador e a data de cada envio feito pelo site.
+### 1. Variáveis de Ambiente na Vercel
+
+Configure as variáveis abaixo em **Vercel > Project Settings > Environment Variables** (veja também [`.env.example`](./.env.example)):
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `DATABASE_URL` | Sim | String PostgreSQL pooled (ex.: Neon/Supabase com `?sslmode=require&pgbouncer=true&connection_limit=1`). |
+| `DIRECT_URL` | Sim | String PostgreSQL direta (sem pooler) usada pelo `prisma migrate deploy`. |
+| `ENCRYPTION_KEY` | Sim | Chave AES-256-GCM de exatos **32 bytes** em hex (64 chars) ou base64. Gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. |
+| `AUTH_SECRET` | Sim | Segredo aleatório (32+ bytes) para assinar/hashear tokens de sessão no banco. |
+| `GOOGLE_CLIENT_ID` | Sim | Client ID OAuth 2.0 do Google Cloud (ex.: `237903773328-68enk6auh5td0qs9f2p4d0e6me3dafa3.apps.googleusercontent.com`). |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Sim | Mesmo Client ID público para o botão de login no cliente. |
+| `GOOGLE_CLIENT_SECRET` | Recomendada | Client Secret OAuth 2.0. Quando definido, ativa o fluxo completo server-side Authorization Code (`/api/auth/google/start` → `/api/auth/google/callback`) com `refresh_token` criptografado. |
+| `NEXT_PUBLIC_APP_URL` | Opcional | URL pública sem barra final (ex.: `https://seu-app.vercel.app`). Se omitida, a aplicação resolve dinamicamente via headers da requisição / `VERCEL_URL`. |
+
+### 2. Configuração no Google Cloud Console (Liberar para Qualquer Usuário)
+
+1. Acesse **Google Cloud Console > APIs e Serviços > Tela de permissão OAuth (OAuth consent screen)**:
+   - Selecione **Externo (External)**.
+   - Para permitir login de **qualquer conta Google**, clique em **Publicar aplicativo (Publish App)** (status *Em produção*). Enquanto permanecer em *Teste*, apenas e-mails listados em **Usuários de teste** conseguem autenticar.
+   - Adicione os escopos `openid`, `email` e `profile` (e `https://www.googleapis.com/auth/gmail.send` caso use envio direto via Gmail API).
+2. Acesse **APIs e Serviços > Credenciais** e abra o cliente OAuth 2.0 (*Aplicativo da Web*):
+   - Em **Origens JavaScript autorizadas (Authorized JavaScript origins)**, adicione:
+     - `http://localhost:3000`
+     - `https://<seu-dominio>.vercel.app` (e domínio customizado, se houver)
+   - Em **URIs de redirecionamento autorizados (Authorized redirect URIs)**, adicione:
+     - `http://localhost:3000/api/auth/google/callback`
+     - `https://<seu-dominio>.vercel.app/api/auth/google/callback`
+
+### 3. Aplicar Migrations no Banco de Produção
+
+```bash
+npx prisma migrate deploy
+```
+
+> **Root Directory na Vercel:** caso o repositório contenha subpastas, aponte o **Root Directory** do projeto na Vercel para `konohafinal/site`.
+
+Para enviar o resumo do **Montar seu PC** pela conta conectada, habilite a Gmail API no mesmo projeto Google Cloud. Caso não esteja ativa, a plataforma oferece fallback automático para download do PDF + abertura do Gmail Web.
 
 ## Telas
 

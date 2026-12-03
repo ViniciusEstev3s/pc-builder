@@ -1,5 +1,5 @@
 'use client';
-import type { UsuarioGoogle } from './auth';
+import { atualizarUsuarioEmMemoria, type UsuarioGoogle } from './auth';
 
 export type DadosPerfil = {
   nome: string;
@@ -8,36 +8,60 @@ export type DadosPerfil = {
   ocultarTelefone: boolean;
 };
 
-function chavePerfil(email: string) {
-  return `konoha_perfil_v1_${email.trim().toLowerCase()}`;
-}
+const perfisDemoEmMemoria = new Map<string, DadosPerfil>();
 
 export function lerDadosPerfil(usuario: UsuarioGoogle): DadosPerfil {
-  const [primeiroNome, ...outrosNomes] = usuario.nome === usuario.email ? [''] : usuario.nome.trim().split(/\s+/);
-  const padrao = {
+  const [primeiroNome, ...outrosNomes] =
+    usuario.nome === usuario.email ? [''] : usuario.nome.trim().split(/\s+/);
+  const padrao: DadosPerfil = {
     nome: usuario.nomeDado ?? primeiroNome,
     sobrenome: usuario.sobrenome ?? outrosNomes.join(' '),
-    telefone: '',
-    ocultarTelefone: true,
+    telefone: usuario.telefone ?? '',
+    ocultarTelefone: usuario.ocultarTelefone !== false,
   };
 
-  try {
-    const salvo = JSON.parse(localStorage.getItem(chavePerfil(usuario.email)) ?? 'null');
-    return {
-      nome: typeof salvo?.nome === 'string' ? salvo.nome : padrao.nome,
-      sobrenome: typeof salvo?.sobrenome === 'string' ? salvo.sobrenome : padrao.sobrenome,
-      telefone: typeof salvo?.telefone === 'string' ? salvo.telefone : padrao.telefone,
-      ocultarTelefone: salvo?.ocultarTelefone !== false,
-    };
-  } catch {
-    return padrao;
+  if (usuario.demo) {
+    return perfisDemoEmMemoria.get(usuario.email.toLowerCase()) ?? padrao;
   }
+
+  return padrao;
 }
 
-export function salvarDadosPerfil(usuario: UsuarioGoogle, alteracoes: Partial<DadosPerfil>): DadosPerfil {
-  const dados = { ...lerDadosPerfil(usuario), ...alteracoes };
-  localStorage.setItem(chavePerfil(usuario.email), JSON.stringify(dados));
-  return dados;
+export async function salvarDadosPerfil(
+  usuario: UsuarioGoogle,
+  alteracoes: Partial<DadosPerfil>,
+): Promise<DadosPerfil> {
+  const atual = lerDadosPerfil(usuario);
+  const proximo: DadosPerfil = { ...atual, ...alteracoes };
+
+  if (usuario.demo) {
+    perfisDemoEmMemoria.set(usuario.email.toLowerCase(), proximo);
+    atualizarUsuarioEmMemoria({
+      ...usuario,
+      nomeDado: proximo.nome,
+      sobrenome: proximo.sobrenome,
+      nome: [proximo.nome, proximo.sobrenome].filter(Boolean).join(' ') || usuario.nome,
+      telefone: proximo.telefone,
+      ocultarTelefone: proximo.ocultarTelefone,
+    });
+    return proximo;
+  }
+
+  const resp = await fetch('/api/profile', {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(proximo),
+  });
+
+  if (!resp.ok) {
+    const payload = (await resp.json().catch(() => ({}))) as { error?: string };
+    throw new Error(payload.error || 'Não foi possível salvar o perfil no servidor.');
+  }
+
+  const payload = (await resp.json()) as { user: UsuarioGoogle };
+  atualizarUsuarioEmMemoria(payload.user);
+  return lerDadosPerfil(payload.user);
 }
 
 export function formatarTelefone(valor: string): string | null {
