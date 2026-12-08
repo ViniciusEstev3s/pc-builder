@@ -151,8 +151,7 @@ pc-builder/
 ├── grupo-1-desenvolvimento/     # Documentação do Grupo 1 (Desenvolvimento)
 ├── grupo-2-roteiro/             # Requisitos, regras de negócio, roteiro e cenários de teste (Grupo 2)
 ├── Imagens pecas/               # Fotos originais das peças, por categoria
-├── *.md / *.pdf                 # Documentação, propostas e relatórios (ver abaixo)
-└── index.html, src/, public/    # Estrutura inicial do planejamento (vazia, não usada pelo site)
+└── *.md / *.pdf                 # Documentação, propostas e relatórios (ver abaixo)
 ```
 
 > Para alterar preços ou especificações, edite `konohafinal/site/lib/konoha/pecas.ts`; totais, compatibilidade e PCs prontos se recalculam sozinhos.
